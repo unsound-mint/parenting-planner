@@ -13,8 +13,8 @@ var (
 	errNoCareLogAccess   = Error{Code: "forbidden", Message: "you do not have access to the care log"}
 	errBabyNotHome       = Error{Code: "no_child", Message: "the baby is not home yet"}
 	errBadChild          = Error{Code: "bad_child", Message: "no such child in this family"}
-	errCareLogDetail     = Error{Code: "missing_detail", Message: "a feed needs feedMethod and a diaper needs diaper"}
-	errCareLogTimes      = Error{Code: "bad_times", Message: "endedAt must not be before startedAt"}
+	errCareLogDetail     = Error{Code: "missing_detail", Message: "Pick how the baby fed, or what was in the diaper."}
+	errCareLogTimes      = Error{Code: "bad_times", Message: "The end time must come after the start time."}
 	errHandoffInvalid    = Error{Code: "handoff_invalid", Message: "hand over to another person with care log access, one handoff at a time"}
 	errNoHandoff         = Error{Code: "not_found", Message: "no such handoff"}
 	errNotRecipient      = Error{Code: "not_handoff_recipient", Message: "only the person it is handed to can accept"}

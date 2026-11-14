@@ -53,7 +53,7 @@ export function OffersAdmin({ initial }: { initial: PartnerOffer[] }) {
                 if (error || !data) return void toast.error("Could not create the offer.");
                 setOffers((all) => [{ ...data, clicks: 0 }, ...all]);
                 setEditing(null);
-                toast.success("Offer created for your demo copy.");
+                toast.success("Offer created.");
               }}
             />
           </li>
@@ -70,7 +70,7 @@ export function OffersAdmin({ initial }: { initial: PartnerOffer[] }) {
                   if (error || !data) return void toast.error("Could not save the offer.");
                   setOffers((all) => all.map((x) => (x.id === o.id ? { ...x, ...data, clicks: x.clicks } : x)));
                   setEditing(null);
-                  toast.success("Saved to your demo copy.");
+                  toast.success("Offer saved.");
                 }}
               />
             ) : (

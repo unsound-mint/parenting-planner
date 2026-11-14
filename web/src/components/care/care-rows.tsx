@@ -7,6 +7,7 @@ import { bandWords } from "@/components/wellbeing/screening-bands";
 import { BookButton } from "@/components/directory/book-button";
 import { whenLabel } from "@/components/directory/provider-card";
 import { cn } from "@/lib/utils";
+import { cleanName } from "./names";
 
 // The calmer rows under the journal: the parent's care team, their mood
 // questionnaire, and Find help near you (the directory's door). Small cards,
@@ -133,8 +134,8 @@ export function FindHelpCard({ memberId, picks, requests, now }: { memberId: str
         </Row>
       ) : (
         picks.map((p) => (
-          <Row key={p.id} icon={providerTypeIcon[p.type]} tint="bg-them-soft text-them" side={<div className="@container w-40 shrink-0"><BookButton memberId={memberId} providerId={p.id} providerName={p.name} requested={asked.has(p.id)} compact /></div>}>
-            <p className="truncate text-body font-medium">{p.name}</p>
+          <Row key={p.id} icon={providerTypeIcon[p.type]} tint="bg-them-soft text-them" side={<div className="@container w-40 shrink-0"><BookButton memberId={memberId} providerId={p.id} providerName={cleanName(p.name)} requested={asked.has(p.id)} compact /></div>}>
+            <p className="truncate text-body font-medium">{cleanName(p.name)}</p>
             <p className="truncate text-caption text-muted-foreground">
               {providerTypeLabel[p.type].one} · free {whenLabel(p.nextAvailable, now)}
             </p>

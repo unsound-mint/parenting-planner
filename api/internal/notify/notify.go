@@ -94,7 +94,7 @@ func Send(ctx context.Context, q *store.Queries, n Notification) error {
 // a child's records to both). Never caregivers, never the other parent for a
 // parent's own record. The title names the child at most, never the lab.
 func LabFlagged(ctx context.Context, q *store.Queries, familyID uuid.UUID, lab store.LabResult, actor uuid.UUID, now time.Time) error {
-	title := "A lab result is outside the usual range"
+	title := "One of your lab results is outside the usual range"
 	recipients := []uuid.UUID{lab.OwnerMemberID}
 	if lab.SubjectChildID.Valid {
 		children, err := q.ListChildren(ctx, familyID)
@@ -128,9 +128,10 @@ func LabFlagged(ctx context.Context, q *store.Queries, familyID uuid.UUID, lab s
 
 // PlanItemsDue writes plan_item_due for the member's own plan items that are
 // due or overdue and not yet marked done or booked, at most once per rule and
-// day. It runs when the plan is read, instead of a scheduler. The title gives
-// the date only: rule titles can name a test, and this text may show up as a
-// browser notification.
+// day. It runs when the plan is read, instead of a scheduler. The title names
+// the item ("Due by Nov 20: Book the 2-month vaccines"): it goes only to the
+// person whose plan it is, who sees the same words on the plan. Lab titles
+// stay nameless (LabFlagged), because a lab name says more than a plan step.
 func PlanItemsDue(ctx context.Context, pool *pgxpool.Pool, familyID, memberID uuid.UUID, items []rules.Item, today, now time.Time) error {
 	var due []rules.Item
 	for _, it := range items {
@@ -158,11 +159,11 @@ func PlanItemsDue(ctx context.Context, pool *pgxpool.Pool, familyID, memberID uu
 func planItemTitle(it rules.Item) string {
 	switch {
 	case it.Status == rules.Overdue:
-		return "An item on your plan is overdue"
+		return "Overdue: " + it.Title
 	case it.DueBy != nil:
-		return "An item on your plan is due by " + it.DueBy.Format("Jan 2")
+		return "Due by " + it.DueBy.Format("Jan 2") + ": " + it.Title
 	default:
-		return "An item on your plan is due"
+		return "Due now: " + it.Title
 	}
 }
 

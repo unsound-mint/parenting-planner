@@ -14,7 +14,7 @@ var (
 	errNoFamilyPlan   = Error{Code: "forbidden", Message: "you do not have access to the family plan"}
 	errTaskForbidden  = Error{Code: "forbidden", Message: "only the assignee or a parent may change this task"}
 	errNoTask         = Error{Code: "not_found", Message: "no such task"}
-	errBadBag         = Error{Code: "invalid_request", Message: "a hospital bag item needs bag, and only a hospital bag item has one"}
+	errBadBag         = Error{Code: "invalid_request", Message: "Pick which bag this item goes in."}
 	errNotAssignee    = Error{Code: "not_assignee", Message: "only the assignee can offer the task"}
 	errInvalidOffer   = Error{Code: "invalid_offer", Message: "a task cannot be offered to its own assignee"}
 	errBadTaskTarget  = Error{Code: "bad_assignee", Message: "the task can be offered to a parent or to a caregiver with family_plan"}

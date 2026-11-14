@@ -43,7 +43,7 @@ function Row({ item, open, onToggle, onChange }: { item: ContentItem; open: bool
       const { data, error } = await api.PATCH("/admin/content-items/{kind}/{itemId}", { ...path, body: { title: title.trim(), body: body.trim() } });
       if (error || !data) return void toast.error("Could not save. Please try again.");
       onChange(data);
-      toast.success("Saved to your demo copy.");
+      toast.success("Saved.");
     });
   }
   function reset() {

@@ -4,6 +4,7 @@ import { daysUntil, formatShortDate } from "@/lib/format";
 import { providerTypeIcon, providerTypeLabel } from "@/lib/visuals";
 import { cn } from "@/lib/utils";
 import { BookButton } from "./book-button";
+import { cleanName } from "@/components/care/names";
 
 export function whenLabel(isoDate: string, now: Date): string {
   const d = daysUntil(isoDate, now);
@@ -91,7 +92,7 @@ export function ProviderCard({
         {initials(provider.name)}
       </span>
       <div className="min-w-0 flex-1">
-        <h3 className="text-title">{provider.name}</h3>
+        <h3 className="text-title">{cleanName(provider.name)}</h3>
         <p className="mt-0.5 flex items-center gap-1.5 text-label text-muted-foreground">
           <TypeIcon className="size-4 shrink-0" aria-hidden />
           {providerTypeLabel[provider.type].one}
@@ -113,7 +114,7 @@ export function ProviderCard({
           <div className="min-w-0 @2xl:w-72 @2xl:shrink-0">{head}</div>
           <div className="@2xl:flex-1">{chips}</div>
           <div className="@2xl:shrink-0">
-            <BookButton memberId={memberId} providerId={provider.id} providerName={provider.name} requested={requested} compact />
+            <BookButton memberId={memberId} providerId={provider.id} providerName={cleanName(provider.name)} requested={requested} compact />
           </div>
         </div>
       </li>
@@ -132,7 +133,7 @@ export function ProviderCard({
       <p className="text-body">{provider.summary}</p>
       {chips}
       <div className="mt-auto pt-1">
-        <BookButton memberId={memberId} providerId={provider.id} providerName={provider.name} requested={requested} />
+        <BookButton memberId={memberId} providerId={provider.id} providerName={cleanName(provider.name)} requested={requested} />
       </div>
     </li>
   );

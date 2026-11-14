@@ -150,7 +150,7 @@ export function WeekCard({ card, withWeek = true }: { card: PregnancyWeek; withW
       )}
 
       <p className="mt-5 font-mono text-caption text-muted-foreground">
-        Demo content, not medical advice. Source: {card.source.title}, checked {formatLongDate(card.source.checkedAt)}
+        General information, not medical advice. Source: {card.source.title}, checked {formatLongDate(card.source.checkedAt)}
       </p>
     </section>
   );

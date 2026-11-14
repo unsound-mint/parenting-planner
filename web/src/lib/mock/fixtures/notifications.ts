@@ -24,7 +24,7 @@ function seed(memberId: string, role: string, mother: string, partner: string): 
     return [
       n(11, { kind: "task_offer_answered", title: `Emily took "${taskPlan.birthClass.title}" back`, actorId: mother, createdAt: ago(80) }),
       n(12, { kind: "appointment_reminder", title: `${events.prenatalVisit.title} is tomorrow at 9:30 AM`, createdAt: ago(60 * 5) }),
-      n(13, { kind: "plan_item_due", title: "Tdap vaccine is coming up in three weeks", createdAt: ago(60 * 24 * 2), readAt: ago(60 * 24 * 2 - 10) }),
+      n(13, { kind: "plan_item_due", title: "Due by Dec 5: Get the Tdap vaccine", createdAt: ago(60 * 24 * 2), readAt: ago(60 * 24 * 2 - 10) }),
     ];
   }
   return [

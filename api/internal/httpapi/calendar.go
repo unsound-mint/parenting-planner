@@ -13,9 +13,9 @@ import (
 
 var (
 	errCalendarForbidden = Error{Code: "forbidden", Message: "you may only see your own schedule"}
-	errBadWindow         = Error{Code: "bad_window", Message: "from and to must be dates at most 31 days apart, to not before from"}
-	errBadAttendee       = Error{Code: "bad_attendee", Message: "every attendee must be a person in this family"}
-	errBadTimes          = Error{Code: "bad_times", Message: "endsAt must not be before startsAt"}
+	errBadWindow         = Error{Code: "bad_window", Message: "Pick a date range of up to 31 days, with the end on or after the start."}
+	errBadAttendee       = Error{Code: "bad_attendee", Message: "Pick people from your family circle."}
+	errBadTimes          = Error{Code: "bad_times", Message: "The end time must come after the start time."}
 )
 
 func calendarEventOut(e calendar.Event) CalendarEvent {

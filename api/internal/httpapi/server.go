@@ -201,7 +201,7 @@ func (s *Server) session(next http.Handler) http.Handler {
 
 // Standard error bodies. Use these instead of writing new messages per handler.
 var (
-	errNoSession = Error{Code: "no_session", Message: "start a demo first"}
+	errNoSession = Error{Code: "no_session", Message: "Your session has ended. Pick a family on the home page to start again."}
 	errNoMember  = Error{Code: "not_found", Message: "no such parent in this family"}
 	// errForbidden is for a person who is in the family but may not do this.
 	errForbidden = Error{Code: "forbidden", Message: "this person may not do that"}
@@ -219,7 +219,7 @@ var (
 	errNoChildcareOption = Error{Code: "not_found", Message: "no such childcare option in this family"}
 
 	errNoVoiceNote       = Error{Code: "not_found", Message: "no such voice note"}
-	errVoiceNoteType     = Error{Code: "invalid_request", Message: "record as audio/webm, audio/mp4 or audio/ogg"}
+	errVoiceNoteType     = Error{Code: "invalid_request", Message: "This recording format is not supported. Try recording again."}
 	errVoiceNoteEmpty    = Error{Code: "invalid_request", Message: "the recording is empty"}
 	errVoiceNoteTooLarge = Error{Code: "too_large", Message: "a voice note can be at most 1 MB"}
 

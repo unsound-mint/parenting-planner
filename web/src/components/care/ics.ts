@@ -1,4 +1,5 @@
 import type { PsychologistBooking } from "@/lib/api/types";
+import { cleanName } from "./names";
 
 /** A calendar file the parent can open anywhere. No server route involved. */
 export function icsHref(b: PsychologistBooking): string {
@@ -14,7 +15,7 @@ export function icsHref(b: PsychologistBooking): string {
     `DTSTAMP:${stamp(start)}`,
     `DTSTART:${stamp(start)}`,
     `DTEND:${stamp(end)}`,
-    `SUMMARY:Session with ${b.provider.name}`,
+    `SUMMARY:Session with ${cleanName(b.provider.name)}`,
     "END:VEVENT",
     "END:VCALENDAR",
   ];

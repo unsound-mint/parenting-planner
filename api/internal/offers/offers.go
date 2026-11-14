@@ -145,20 +145,21 @@ var (
 	partner = []string{"partner"}
 )
 
-// Brands, products and links are invented; example.com never resolves to a shop.
+// Brands and products are invented. Each link opens the partner page in the
+// web app (web/src/lib/partners.ts), which shows the offer and its code.
 var seedOffers = []NewOffer{
 	{PartnerName: "Mossy Diapers", Title: "First box of diapers, half price", Detail: "Soft, fragrance-free diapers delivered before the due date.",
-		URL: "https://example.com/mossy-diapers", Stages: []string{"pregnancy", "postpartum", "infant"}, Audience: both, Active: true},
+		URL: "https://parenting.unsoundmint.com/partners/mossy-diapers", Stages: []string{"pregnancy", "postpartum", "infant"}, Audience: both, Active: true},
 	{PartnerName: "Harbor Birth Classes", Title: "Online childbirth class, first session free", Detail: "Evening sessions for two. Recordings stay for 30 days.",
-		URL: "https://example.com/harbor-classes", Stages: []string{"pregnancy"}, Audience: partner, Active: true},
+		URL: "https://parenting.unsoundmint.com/partners/harbor-classes", Stages: []string{"pregnancy"}, Audience: partner, Active: true},
 	{PartnerName: "Little Lantern", Title: "Night light and white noise, one device", Detail: "A dim amber light that is easy on tired eyes at 3 am.",
-		URL: "https://example.com/little-lantern", Stages: []string{"pregnancy", "postpartum", "infant", "toddler"}, Audience: both, Active: true},
+		URL: "https://parenting.unsoundmint.com/partners/little-lantern", Stages: []string{"pregnancy", "postpartum", "infant", "toddler"}, Audience: both, Active: true},
 	{PartnerName: "Willow Planners", Title: "A printed family budget planner", Detail: "Twelve months of pages for the costs of a growing family.",
-		URL: "https://example.com/willow-planners", Stages: []string{"planning", "trying", "pregnancy"}, Audience: both, Active: true},
+		URL: "https://parenting.unsoundmint.com/partners/willow-planners", Stages: []string{"planning", "trying", "pregnancy"}, Audience: both, Active: true},
 	{PartnerName: "Bramble Books", Title: "Three picture books a month, first box free", Detail: "Chosen by age, with a short note for whoever reads aloud.",
-		URL: "https://example.com/bramble-books", Stages: []string{"toddler", "preschool", "school_age"}, Audience: both, Active: true},
+		URL: "https://parenting.unsoundmint.com/partners/bramble-books", Stages: []string{"toddler", "preschool", "school_age"}, Audience: both, Active: true},
 	{PartnerName: "Pebble Rides", Title: "Car seat check at home, 20% off", Detail: "A certified technician checks the fit in your own car.",
-		URL: "https://example.com/pebble-rides", Stages: []string{"postpartum", "infant", "toddler", "preschool"}, Audience: partner, Active: true},
+		URL: "https://parenting.unsoundmint.com/partners/pebble-rides", Stages: []string{"postpartum", "infant", "toddler", "preschool"}, Audience: partner, Active: true},
 	{PartnerName: "Fern & Co", Title: "Meal kits for the first month home", Detail: "Ten simple dinners that reheat in minutes.",
-		URL: "https://example.com/fern-meals", Stages: []string{"postpartum"}, Audience: both, Active: false},
+		URL: "https://parenting.unsoundmint.com/partners/fern-meals", Stages: []string{"postpartum"}, Audience: both, Active: false},
 }

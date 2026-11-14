@@ -46,7 +46,7 @@ export function GuideList({ guides, title = "Worth a few minutes", footer }: { g
                     ))}
                   </ol>
                   <p className="pb-2 pl-12 font-mono text-caption text-muted-foreground">
-                    Demo content, not medical advice.{" "}
+                    General information, not medical advice.{" "}
                     <a href={g.source.url} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-foreground">
                       {g.source.title}
                     </a>

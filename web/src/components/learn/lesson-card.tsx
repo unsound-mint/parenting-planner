@@ -105,7 +105,7 @@ export function LessonCard({ memberId, guide, action, done: alreadyDone, audienc
             ))}
           </ol>
           <p className="pb-2 font-mono text-caption text-muted-foreground">
-            Demo content, not medical advice.{" "}
+            General information, not medical advice.{" "}
             <a href={guide.source.url} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-foreground">
               {guide.source.title}
             </a>
