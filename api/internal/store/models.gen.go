@@ -11,14 +11,6 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-type AgendaTopicPref struct {
-	FamilyID  uuid.UUID
-	MemberID  uuid.UUID
-	TopicID   uuid.UUID
-	Position  pgtype.Int4
-	RemovedAt pgtype.Timestamptz
-}
-
 type Allergy struct {
 	ID              uuid.UUID
 	FamilyID        uuid.UUID
@@ -33,28 +25,6 @@ type Allergy struct {
 	CreatedAt       time.Time
 }
 
-type AppointmentNote struct {
-	FamilyID      uuid.UUID
-	AuthorID      uuid.UUID
-	AppointmentID uuid.UUID
-	Body          string
-	UpdatedAt     time.Time
-}
-
-type AppointmentQuestion struct {
-	ID              uuid.UUID
-	Seq             pgtype.Int8
-	FamilyID        uuid.UUID
-	OwnerMemberID   uuid.UUID
-	Visibility      string
-	AskedForEventID uuid.UUID
-	Body            string
-	Answered        bool
-	Answer          *string
-	AnsweredAt      pgtype.Timestamptz
-	CreatedAt       time.Time
-}
-
 type AuditLog struct {
 	ID            int64
 	FamilyID      uuid.UUID
@@ -63,42 +33,6 @@ type AuditLog struct {
 	Entity        string
 	EntityID      *string
 	At            time.Time
-}
-
-type BabyName struct {
-	ID        uuid.UUID
-	FamilyID  uuid.UUID
-	Name      string
-	AddedBy   uuid.UUID
-	CreatedAt time.Time
-}
-
-type BabyNameLike struct {
-	NameID    uuid.UUID
-	FamilyID  uuid.UUID
-	MemberID  uuid.UUID
-	CreatedAt time.Time
-}
-
-type BirthPlan struct {
-	FamilyID        uuid.UUID
-	HospitalName    string
-	HospitalAddress string
-	HospitalPhone   *string
-	DeskPhone       *string
-	TravelMinutes   pgtype.Int4
-	PreferencesNote *string
-}
-
-type BookingRequest struct {
-	ID            uuid.UUID
-	FamilyID      uuid.UUID
-	OwnerMemberID uuid.UUID
-	Visibility    string
-	ProviderID    uuid.UUID
-	Status        string
-	Note          *string
-	CreatedAt     time.Time
 }
 
 type CalendarEvent struct {
@@ -154,62 +88,22 @@ type Child struct {
 	BirthDate time.Time
 }
 
-type ChildcareOption struct {
-	ID               uuid.UUID
-	FamilyID         uuid.UUID
-	Name             string
-	Kind             string
-	Contact          *string
-	MonthlyCost      pgtype.Int4
-	Status           string
-	WaitlistPosition pgtype.Int4
-	AppliedOn        *time.Time
-	DecideBy         *time.Time
-	Notes            *string
-	CreatedAt        time.Time
-	UpdatedAt        time.Time
-}
-
-type ContentOverride struct {
+type EmergencyContact struct {
+	ID        uuid.UUID
 	FamilyID  uuid.UUID
-	Kind      string
-	ItemID    string
-	Title     *string
-	Body      *string
-	UpdatedAt time.Time
-}
-
-type CoupleTalk struct {
-	FamilyID uuid.UUID
-	PromptID string
-	TalkedBy uuid.UUID
-	TalkedAt time.Time
-}
-
-type DiaryEntry struct {
-	ID            uuid.UUID
-	FamilyID      uuid.UUID
-	OwnerMemberID uuid.UUID
-	Visibility    string
-	WrittenAt     time.Time
-	BodySealed    []byte
-	AgendaTopic   *string
-	CreatedAt     time.Time
-	Mood          pgtype.Int2
-	IsFirst       bool
+	Name      string
+	Relation  string
+	Phone     string
+	CreatedAt time.Time
 }
 
 type Family struct {
-	ID                        uuid.UUID
-	Template                  string
-	Stage                     string
-	DueDate                   *time.Time
-	CreatedAt                 time.Time
-	DemoOffsetDays            int32
-	PregnancyLossRecordedAt   pgtype.Timestamptz
-	PregnancyLossOccurredOn   *time.Time
-	PregnancyLossPriorStage   *string
-	PregnancyLossPriorDueDate *time.Time
+	ID             uuid.UUID
+	Template       string
+	Stage          string
+	DueDate        *time.Time
+	CreatedAt      time.Time
+	DemoOffsetDays int32
 }
 
 type GrowthMeasurement struct {
@@ -241,21 +135,6 @@ type Immunization struct {
 	Vaccine         string
 	GivenOn         time.Time
 	Dose            *string
-}
-
-type InsuranceCall struct {
-	ID              uuid.UUID
-	FamilyID        uuid.UUID
-	OwnerMemberID   uuid.UUID
-	Visibility      string
-	CalledAt        time.Time
-	Insurer         string
-	Representative  *string
-	ReferenceNumber *string
-	Topic           string
-	Summary         string
-	FollowUpOn      *time.Time
-	CreatedAt       time.Time
 }
 
 type Invitation struct {
@@ -292,26 +171,6 @@ type LabResult struct {
 	RefHigh         *float64
 }
 
-type LeavePlan struct {
-	FamilyID          uuid.UUID
-	MemberID          uuid.UUID
-	State             string
-	EmployerEmployees int32
-	MonthsEmployed    int32
-	HoursLast12Months int32
-	StartsOn          *time.Time
-	WeeksWanted       pgtype.Int4
-	UpdatedAt         time.Time
-}
-
-type LessonRead struct {
-	FamilyID   uuid.UUID
-	MemberID   uuid.UUID
-	LessonID   string
-	StartedAt  time.Time
-	FinishedAt pgtype.Timestamptz
-}
-
 type LiveEvent struct {
 	ID              int64
 	FamilyID        uuid.UUID
@@ -331,7 +190,6 @@ type Member struct {
 	BirthDate   *time.Time
 	Permissions []string
 	RevokedAt   pgtype.Timestamptz
-	Phone       *string
 }
 
 type MoodCheckin struct {
@@ -346,62 +204,6 @@ type MoodCheckin struct {
 	Note          *string
 }
 
-type MoodScreening struct {
-	ID            uuid.UUID
-	FamilyID      uuid.UUID
-	OwnerMemberID uuid.UUID
-	Visibility    string
-	TakenAt       time.Time
-	Instrument    string
-	Answers       []int16
-	Score         int16
-	Band          string
-	Urgent        bool
-}
-
-type MoodScreeningDraft struct {
-	FamilyID      uuid.UUID
-	OwnerMemberID uuid.UUID
-	Visibility    string
-	Instrument    string
-	Answers       []int16
-	UpdatedAt     time.Time
-}
-
-type Notification struct {
-	ID                uuid.UUID
-	FamilyID          uuid.UUID
-	RecipientMemberID uuid.UUID
-	Kind              string
-	EntityID          *string
-	ActorMemberID     uuid.NullUUID
-	Title             string
-	OnDay             *time.Time
-	CreatedAt         time.Time
-	ReadAt            pgtype.Timestamptz
-}
-
-type PartnerOffer struct {
-	ID          uuid.UUID
-	FamilyID    uuid.UUID
-	PartnerName string
-	Title       string
-	Detail      string
-	Url         string
-	Stages      []string
-	Audience    []string
-	Active      bool
-	CreatedAt   time.Time
-	UpdatedAt   time.Time
-}
-
-type PartnerOfferClick struct {
-	ID        uuid.UUID
-	FamilyID  uuid.UUID
-	OfferID   uuid.UUID
-	ClickedAt time.Time
-}
-
 type PlanItemProgress struct {
 	ID        uuid.UUID
 	FamilyID  uuid.UUID
@@ -409,18 +211,6 @@ type PlanItemProgress struct {
 	RuleID    string
 	Status    string
 	UpdatedAt time.Time
-}
-
-type Provider struct {
-	ID              uuid.UUID
-	Name            string
-	Type            string
-	City            string
-	State           string
-	Languages       []string
-	AvailableInDays int16
-	PriceUsd        int32
-	Summary         string
 }
 
 type Psychologist struct {
@@ -447,20 +237,11 @@ type PsychologistSlot struct {
 	DurationMinutes int16
 }
 
-type QuizAnswer struct {
-	FamilyID   uuid.UUID
-	MemberID   uuid.UUID
-	QuestionID string
-	ChoiceID   string
-	AnsweredAt time.Time
-}
-
 type Session struct {
 	TokenHash []byte
 	FamilyID  uuid.UUID
 	CreatedAt time.Time
 	ExpiresAt time.Time
-	MemberID  uuid.NullUUID
 }
 
 type SessionNote struct {
@@ -487,57 +268,6 @@ type Shift struct {
 	CreatedAt time.Time
 }
 
-type StripeEvent struct {
-	ID         string
-	Type       string
-	ReceivedAt time.Time
-}
-
-type Subscription struct {
-	FamilyID             uuid.UUID
-	Tier                 string
-	Status               string
-	StripeCustomerID     *string
-	StripeSubscriptionID *string
-	CheckoutSessionID    string
-	StartedAt            time.Time
-	CurrentPeriodEnd     pgtype.Timestamptz
-	UpdatedAt            time.Time
-}
-
-type Task struct {
-	ID                      uuid.UUID
-	Seq                     pgtype.Int8
-	FamilyID                uuid.UUID
-	Kind                    string
-	Title                   string
-	Detail                  *string
-	DueOn                   *time.Time
-	DueAnchor               *string
-	DueOffsetDays           pgtype.Int4
-	Bag                     *string
-	AssigneeMemberID        uuid.UUID
-	PendingAssigneeMemberID uuid.NullUUID
-	Done                    bool
-	DoneAt                  pgtype.Timestamptz
-	DoneByMemberID          uuid.NullUUID
-	SourceTitle             *string
-	SourceUrl               *string
-	SourceCheckedOn         *time.Time
-	CreatedByMemberID       uuid.UUID
-	CreatedAt               time.Time
-}
-
-type Thank struct {
-	ID            uuid.UUID
-	FamilyID      uuid.UUID
-	FromMemberID  uuid.UUID
-	ToMemberID    uuid.UUID
-	Body          string
-	SuggestionKey *string
-	CreatedAt     time.Time
-}
-
 type UpgradeIntent struct {
 	FamilyID    uuid.UUID
 	Tier        string
@@ -552,16 +282,4 @@ type VaccineSchedule struct {
 	Vaccine         string
 	Dose            string
 	DueOn           time.Time
-}
-
-type VoiceNote struct {
-	ID               uuid.UUID
-	FamilyID         uuid.UUID
-	UploaderMemberID uuid.UUID
-	HandoffID        uuid.NullUUID
-	ContentType      string
-	SizeBytes        int32
-	DurationSeconds  pgtype.Int4
-	Audio            []byte
-	CreatedAt        time.Time
 }
