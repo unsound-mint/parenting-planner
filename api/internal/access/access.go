@@ -6,7 +6,11 @@
 // viewer kind, update both and the tests.
 package access
 
-import "github.com/google/uuid"
+import (
+	"slices"
+
+	"github.com/google/uuid"
+)
 
 type Visibility string
 
@@ -66,4 +70,13 @@ func SessionIsLive(bound, memberRevoked bool) bool {
 // caregiver's session may not.
 func CanManageFamily(boundRole string) bool {
 	return boundRole == "" || boundRole == "mother" || boundRole == "partner"
+}
+
+// CanCaregiverReadChildRecord reports whether a grandparent or nanny may read a
+// record about the child (an allergy) in the baby passport: only with the
+// baby_passport permission, and then whatever visibility its owner set, because
+// it is safety information about the child. Records about a parent never reach
+// a caregiver.
+func CanCaregiverReadChildRecord(permissions []string, aboutChild bool) bool {
+	return aboutChild && slices.Contains(permissions, "baby_passport")
 }

@@ -107,17 +107,6 @@ func (s *seeder) vaccine(sub subject, vaccine string, givenOn time.Time) {
 	_, s.err = s.q.CreateImmunization(s.ctx, store.CreateImmunizationParams{FamilyID: s.fam, SubjectMemberID: m, SubjectChildID: c, Vaccine: vaccine, GivenOn: givenOn})
 }
 
-// childAllergy records an allergy of the child, owned by a parent.
-func (s *seeder) childAllergy(child uuid.UUID, owner uuid.UUID, visibility, substance, certainty, reaction string, notedOn time.Time) {
-	if s.err != nil {
-		return
-	}
-	_, s.err = s.q.CreateAllergy(s.ctx, store.CreateAllergyParams{
-		FamilyID: s.fam, SubjectChildID: uuid.NullUUID{UUID: child, Valid: true}, OwnerMemberID: owner,
-		Visibility: visibility, Substance: substance, Certainty: certainty, Reaction: &reaction, NotedOn: &notedOn,
-	})
-}
-
 // mood records a check-in daysAgo days before today, in the evening. daysAgo
 // is at least 1 so a morning visitor never sees a check-in from the future.
 func (s *seeder) mood(owner uuid.UUID, visibility string, daysAgo, mood, energy int, sleep float64, note string) {

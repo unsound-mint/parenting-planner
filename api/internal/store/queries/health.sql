@@ -86,9 +86,10 @@ WHERE vs.family_id = @family_id
 ORDER BY vs.due_on
 LIMIT 1;
 
--- Mirrors access.CanParentReadHealthRecord: records about the child are readable by
--- everyone allowed the baby passport (both parents, and caregivers with baby_passport),
--- whatever their owner chose; only the parent's own records use visibility.
+-- Mirrors access.CanParentReadHealthRecord and access.CanCaregiverReadChildRecord:
+-- records about the child are readable by both parents and by caregivers with
+-- baby_passport (the handler checks the permission), whatever their owner chose;
+-- only the parent's own records use visibility.
 -- name: ListChildAllergiesVisibleToParent :many
 SELECT * FROM allergies WHERE family_id = @family_id AND subject_child_id = @child_id
 ORDER BY created_at DESC;
