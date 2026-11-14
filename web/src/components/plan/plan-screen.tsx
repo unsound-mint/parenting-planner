@@ -5,7 +5,7 @@ import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/api/client";
 import type { HospitalBag, InsuranceCall, LeavePlan, Task } from "@/lib/api/types";
-import { countThings } from "@/lib/format";
+import { countThings, countWord } from "@/lib/format";
 import type { Person } from "@/lib/roles";
 import { byKind, isOffered, openFirst } from "@/lib/tasks";
 import { bagIcon, insuranceIcon, leaveIcon, paperworkIcon, planIcon } from "@/lib/visuals";
@@ -155,7 +155,7 @@ export function PlanScreen({
       : mine.length > 0
         ? active === "hospital_bag"
           ? `${countThings(mine.length)} still to pack for you.`
-          : `${countThings(mine.length)} ${mine.length === 1 ? "is" : "are"} yours here.`
+          : `${countWord(mine.length)} ${mine.length === 1 ? "task is" : "tasks are"} on your list.`
         : active === "hospital_bag"
           ? "Your bags are packed."
           : "Nothing is waiting on you here.";

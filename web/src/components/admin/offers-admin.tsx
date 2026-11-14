@@ -171,7 +171,7 @@ function OfferForm({ start, submitLabel, onSubmit, onCancel }: { start: PartnerO
       </fieldset>
       <div className="flex gap-3">
         <Button type="submit" size="lg" className="h-11 px-4" disabled={!valid || pending}>
-          {pending ? "Saving..." : submitLabel}
+          {pending ? "Saving…" : submitLabel}
         </Button>
         <Button type="button" variant="ghost" size="lg" className="h-11 px-3" onClick={onCancel}>
           Cancel

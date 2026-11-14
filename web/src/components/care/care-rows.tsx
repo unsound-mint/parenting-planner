@@ -44,7 +44,7 @@ function Row({ icon: Icon, tint = "bg-muted text-ink-2", children, side }: { ico
 /** The acting parent's own clinicians, from the passport. */
 export function CareTeamCard({ memberId, team }: { memberId: string; team: CareTeamMember[] }) {
   return (
-    <CalmCard title="Your care team" href={`/family/${memberId}/passport`} linkLabel="Passport">
+    <CalmCard title="Your care team" href={`/family/${memberId}/passport`} linkLabel="Health passport">
       {team.length === 0 ? (
         <li className="py-2.5 text-label font-normal text-muted-foreground">Add your doctor or midwife in your passport, so their number is one tap away here.</li>
       ) : (

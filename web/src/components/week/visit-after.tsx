@@ -50,7 +50,7 @@ export function VisitNote({ memberId, appointmentId, note }: { memberId: string;
           Only you can read this
         </span>
         <Button type="submit" disabled={!dirty || pending} className="h-11 px-5 text-label md:h-9">
-          {pending ? "Saving..." : saved && !dirty ? "Saved" : "Save note"}
+          {pending ? "Saving…" : saved && !dirty ? "Saved" : "Save note"}
         </Button>
       </div>
     </form>
@@ -152,7 +152,7 @@ export function NextStep({ memberId, appointment, suggestedDate }: { memberId: s
         </div>
       )}
       <Button type="submit" disabled={pending || (step === "task" ? !title.trim() : !date || !time)} className="h-11 text-label md:h-9">
-        {pending ? "Saving..." : step === "task" ? "Add task" : "Book visit"}
+        {pending ? "Saving…" : step === "task" ? "Add task" : "Book visit"}
       </Button>
     </form>
   );

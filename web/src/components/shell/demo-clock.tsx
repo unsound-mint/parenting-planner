@@ -47,7 +47,7 @@ export function DemoClock({ memberId, daysAhead, className, onSkip }: { memberId
         )}
       >
         <FastForward className="size-3.5" aria-hidden />
-        {pending ? "Skipping..." : "Skip a week"}
+        {pending ? "Skipping…" : "Skip a week"}
         {daysAhead > 0 && (
           <span title={`Demo time is ${daysAhead} days ahead`} className="rounded-full bg-status-due-soft px-1.5 font-mono text-caption text-status-due">
             +{daysAhead}d

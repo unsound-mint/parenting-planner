@@ -296,7 +296,7 @@ function Ask({ memberId, q, draft, onSaved, onExit, onDone }: { memberId: string
         </div>
         {last && (
           <Button type="button" size="lg" disabled={!complete || pending} onClick={() => submit(answers as number[])} className="h-11 px-6">
-            {pending ? "Saving..." : "See my result"}
+            {pending ? "Saving…" : "See my result"}
           </Button>
         )}
       </div>

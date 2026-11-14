@@ -56,7 +56,7 @@ export function BookButton({
   return (
     <Button size="lg" onClick={request} disabled={pending} className={cn("h-11", compact ? "w-full @2xl:w-36" : "w-full")}>
       <Send aria-hidden />
-      {pending ? "Sending..." : "Request a visit"}
+      {pending ? "Sending…" : "Request a visit"}
     </Button>
   );
 }

@@ -45,7 +45,7 @@ export function StartRoundButton({ memberId, mode, scenarioId, label, variant = 
       className="press h-11 gap-2 rounded-full px-4.5 text-label"
     >
       <Icon className="size-4" aria-hidden />
-      {pending ? "Starting..." : label}
+      {pending ? "Starting…" : label}
     </Button>
   );
 }

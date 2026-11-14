@@ -19,7 +19,7 @@ import { PRODUCT_NAME } from "@/lib/product";
 //   The HRSA hotline page refuses automated readers, so the hotline's details
 //   are checked on the PSI page that lists it.
 export const metadata: Metadata = {
-  title: "Help now",
+  title: "Urgent help",
 };
 
 const CHECKED = "checked 2026-11-14";
@@ -149,7 +149,7 @@ export default function HelpPage() {
         <span className="text-label text-muted-foreground">{PRODUCT_NAME}</span>
       </header>
 
-      <h1 className="sr-only">Help now</h1>
+      <h1 className="sr-only">Urgent help</h1>
 
       <section
         aria-labelledby="emergency"
@@ -205,7 +205,7 @@ export default function HelpPage() {
         <Source href="https://www.cdc.gov/hearher/maternal-warning-signs/index.html" label="CDC Hear Her campaign" />
       </section>
 
-      <p className="text-label text-muted-foreground">This page is the same for everyone. It is never written by AI.</p>
+      <p className="text-label text-muted-foreground">These contacts are checked by our team and never generated.</p>
     </main>
   );
 }

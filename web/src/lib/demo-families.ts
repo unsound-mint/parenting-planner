@@ -26,7 +26,7 @@ export const demoFamilies: DemoFamilyCard[] = [
       { name: "Maya", role: "mother" },
       { name: "Daniel", role: "partner" },
     ],
-    firstUp: "Rubella immunity gap and no MMR on record, before trying.",
+    firstUp: "Low rubella immunity and no MMR shot on record, to sort out before trying.",
   },
   {
     template: "pregnancy",

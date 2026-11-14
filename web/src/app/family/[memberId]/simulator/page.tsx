@@ -111,11 +111,11 @@ function ScenarioCard({ scenario, memberId }: { scenario: SimulatorScenario; mem
       {scenario.suggestedShift && (
         <p className="flex items-center gap-2 text-caption text-muted-foreground">
           <Baby className="size-3.5 shrink-0" aria-hidden />
-          Ends with a shift to commit to: {scenario.suggestedShift.title}, {shiftTimes(scenario.suggestedShift)}
+          Ends with a shift to take on: {scenario.suggestedShift.title}, {shiftTimes(scenario.suggestedShift)}
         </p>
       )}
       <div>
-        <StartRoundButton memberId={memberId} mode="scenario" scenarioId={scenario.id} label="Play" variant="secondary" />
+        <StartRoundButton memberId={memberId} mode="scenario" scenarioId={scenario.id} label="Start scenario" variant="secondary" />
       </div>
     </article>
   );

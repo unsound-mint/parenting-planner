@@ -66,7 +66,7 @@ export const learnPaths: CatalogPath[] = [
           },
           {
             "id": "visit-rhythm-q2",
-            "prompt": "From week 36 to the birth, visits are usually...",
+            "prompt": "From week 36 to the birth, visits are usually…",
             "choices": [
               {
                 "id": "a",
@@ -269,7 +269,7 @@ export const learnPaths: CatalogPath[] = [
         "id": "warning-signs",
         "title": "Warning signs both of you should know",
         "body": [
-          "Most pregnancies go smoothly, and this lesson is not meant to worry you. It is here so that if something serious happens, neither of you has to look it up in a hurry. CDC's Hear Her campaign lists signs that need medical care right away, during pregnancy and in the year after. They include a headache that will not go away or gets worse, dizziness or fainting, changes in vision, a fever of 100.4 F or higher, extreme swelling of the hands or face, trouble breathing, chest pain or a racing heart, severe belly pain that does not go away, the baby's movements slowing or stopping, vaginal bleeding or leaking fluid, severe swelling, redness or pain in a leg or arm, overwhelming tiredness, and thoughts of harming yourself or the baby. CDC also says: if something just does not feel right, talk to your provider. The partner matters here, because the person who is unwell may play it down. You both have permission to call."
+          "Most pregnancies go smoothly, and this lesson is not meant to worry you. It is here so that if something serious happens, neither of you has to look it up in a hurry. CDC's Hear Her campaign lists signs that need medical care right away, during pregnancy and in the year after. They include a headache that will not go away or gets worse, dizziness or fainting, changes in vision, a fever of 100.4°F or higher, extreme swelling of the hands or face, trouble breathing, chest pain or a racing heart, severe belly pain that does not go away, the baby's movements slowing or stopping, vaginal bleeding or leaking fluid, severe swelling, redness or pain in a leg or arm, overwhelming tiredness, and thoughts of harming yourself or the baby. CDC also says: if something just does not feel right, talk to your provider. The partner matters here, because the person who is unwell may play it down. You both have permission to call."
         ],
         "minutes": 1,
         "weeks": [
@@ -295,19 +295,19 @@ export const learnPaths: CatalogPath[] = [
             "choices": [
               {
                 "id": "a",
-                "text": "99.0 F"
+                "text": "99.0°F"
               },
               {
                 "id": "b",
-                "text": "100.4 F or higher"
+                "text": "100.4°F or higher"
               },
               {
                 "id": "c",
-                "text": "103 F or higher"
+                "text": "103°F or higher"
               }
             ],
             "correct": "b",
-            "why": "Hear Her lists a fever of 100.4 F or higher."
+            "why": "Hear Her lists a fever of 100.4°F or higher."
           },
           {
             "id": "warning-signs-q2",
@@ -711,7 +711,7 @@ export const learnPaths: CatalogPath[] = [
           },
           {
             "id": "reading-cues-q2",
-            "prompt": "Relaxed hands and turning away usually mean...",
+            "prompt": "Relaxed hands and turning away usually mean…",
             "choices": [
               {
                 "id": "a",

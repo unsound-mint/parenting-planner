@@ -346,7 +346,7 @@ function CommitCard({
           error?.code === "shift_overlap"
             ? "That overlaps a shift you already have."
             : error?.code === "forbidden"
-              ? "You do not have permission to commit to shifts."
+              ? "Your access does not include shifts."
               : "Could not save the shift. Please try again.",
         );
         return;
@@ -364,7 +364,7 @@ function CommitCard({
       <div>
         <Button type="button" onClick={commit} disabled={pending} className="h-12 w-full gap-2 px-5 text-label sm:w-auto">
           <CalendarCheck className="size-4.5" aria-hidden />
-          {pending ? "Saving..." : "Commit to this shift"}
+          {pending ? "Saving…" : "Take on this shift"}
         </Button>
       </div>
     </section>

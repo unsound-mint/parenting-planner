@@ -68,7 +68,7 @@ export function FamilyCard({ family }: { family: DemoFamilyCard }) {
         <span className="inline-flex items-center gap-1.5 text-label font-medium">
           {pending ? (
             <>
-              <Loader2 aria-hidden className="size-4 animate-spin" /> Setting up this family...
+              <Loader2 aria-hidden className="size-4 animate-spin" /> Setting up this family…
             </>
           ) : (
             <>

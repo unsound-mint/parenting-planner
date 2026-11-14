@@ -27,7 +27,7 @@ export function AcceptInvitation({ token }: { token: string }) {
 
   return (
     <Button size="lg" disabled={pending || done} onClick={accept} className="h-12 w-full text-body font-semibold">
-      {pending || done ? "Opening your view..." : "Accept and open"}
+      {pending || done ? "Opening your view…" : "Accept and open"}
     </Button>
   );
 }

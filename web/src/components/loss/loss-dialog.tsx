@@ -49,7 +49,7 @@ export function LossDialog({ memberId, open, onOpenChange }: { memberId: string;
           <AlertDialog.Title className="text-title">We are so sorry</AlertDialog.Title>
           <AlertDialog.Description render={<div />} className="mt-3 flex flex-col gap-3 text-body text-muted-foreground">
             <p>If you lost the pregnancy, the app can stop everything about it: weeks, the due date, baby checklists and reminders. You will see support instead.</p>
-            <p>Grandparents and the nanny are not told why. You can undo this.</p>
+            <p>Other people you invited, like grandparents or a nanny, are not told why. You can undo this.</p>
           </AlertDialog.Description>
           <div className="mt-4 flex flex-col gap-1.5">
             <Label htmlFor="loss-date" className="text-label">
@@ -60,7 +60,7 @@ export function LossDialog({ memberId, open, onOpenChange }: { memberId: string;
           <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <AlertDialog.Close render={<Button ref={cancel} variant="outline" className="h-11 text-label md:h-9" disabled={pending} />}>Not now</AlertDialog.Close>
             <Button type="button" onClick={confirm} disabled={pending} className="h-11 text-label md:h-9">
-              {pending ? "Saving..." : "Stop pregnancy updates"}
+              {pending ? "Saving…" : "Stop pregnancy updates"}
             </Button>
           </div>
         </AlertDialog.Popup>

@@ -6,7 +6,7 @@ import { serverApi } from "@/lib/api/server";
 // first parent if there is none. The acting parent lives in the URL.
 export default function FamilyIndex() {
   return (
-    <Suspense fallback={<p className="p-10 text-muted-foreground">Opening your family...</p>}>
+    <Suspense fallback={<p className="p-10 text-muted-foreground">Opening your family…</p>}>
       <OpenFirstParent />
     </Suspense>
   );

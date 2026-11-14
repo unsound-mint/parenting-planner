@@ -41,7 +41,7 @@ export function PersonTabs({ people, selectedId, base, attention }: { people: Pa
             {(attention[p.id] ?? 0) > 0 && (
               <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-status-due px-1 font-mono text-caption leading-none font-semibold text-card">
                 {attention[p.id]}
-                <span className="sr-only"> to look at</span>
+                <span className="sr-only"> to follow up</span>
               </span>
             )}
             {p.kind === "parent" && !p.isActingParent && <Lock className="size-3.5" aria-hidden />}

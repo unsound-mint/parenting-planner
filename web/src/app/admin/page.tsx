@@ -41,7 +41,7 @@ async function Admin({ searchParams }: { searchParams: Promise<{ [key: string]: 
       <h1 className="text-headline text-balance">{headlines[tab]}</h1>
       <p className="mt-2 flex items-center gap-2 text-label font-normal text-muted-foreground">
         <Info className="size-4 shrink-0" aria-hidden />
-        {tab === "analytics" ? "Counts across all demo families. No names, no health records." : "Changes only affect your demo copy. Nobody else sees them."}
+        {tab === "analytics" ? "Counts across all families. No names, no health records." : "Changes apply to your family only. Nobody else sees them."}
       </p>
 
       <nav aria-label="Admin sections" className="mt-6 flex gap-1 border-b border-border">
@@ -71,9 +71,9 @@ async function Admin({ searchParams }: { searchParams: Promise<{ [key: string]: 
 }
 
 const headlines: Record<Tab, string> = {
-  content: "Edit what your demo family reads.",
+  content: "Edit what your family reads.",
   offers: "Choose which partner offers parents see.",
-  analytics: "How the demo is being used.",
+  analytics: "How families use the app.",
 };
 
 async function Content({ kind }: { kind: ContentKind }) {
@@ -121,7 +121,7 @@ function Failed({ what }: { what: string }) {
         <WifiOff className="size-5" aria-hidden />
       </span>
       <p className="text-title">We could not load {what}.</p>
-      <p className="text-label text-muted-foreground">Nothing is changed. Try again in a moment, or start the demo first.</p>
+      <p className="text-label text-muted-foreground">Nothing has changed. Refresh to try again, or open a family from the home page first.</p>
     </div>
   );
 }

@@ -34,7 +34,7 @@ const items: Item[] = [
   { href: "/care", screen: "care", label: "Journal and care", short: "Journal", icon: NotebookPen, group: "main", includes: ["/directory"] },
   { href: "/calendar", screen: "calendar", label: "Calendar", icon: CalendarDays, group: "more" },
   { href: "/baby", screen: "baby", label: "Baby", icon: Baby, group: "more" },
-  { href: "/passport", screen: "passport", label: "Baby passport", short: "Passport", icon: IdCard, group: "more" },
+  { href: "/passport", screen: "passport", label: "Health passport", short: "Passport", icon: IdCard, group: "more" },
   { href: "/people", screen: "people", label: "People", icon: UsersRound, group: "more" },
   { href: "/simulator", screen: "simulator", label: "Practice", icon: Target, group: "more", fallbackFor: "learn" },
   { href: "/settings", screen: "settings", label: "Privacy", icon: ShieldCheck, group: "more", fallbackFor: "people" },

@@ -160,7 +160,7 @@ function ShellFallback() {
   return (
     <div className="flex min-h-dvh flex-1">
       <aside className="hidden print:hidden w-62 border-r border-line md:block" />
-      <p className="p-10 text-muted-foreground">Opening your family...</p>
+      <p className="p-10 text-muted-foreground">Opening your family…</p>
     </div>
   );
 }

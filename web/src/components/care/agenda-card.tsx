@@ -351,7 +351,7 @@ function PickATime({ memberId, slots, short }: { memberId: string; slots: Slot[]
           <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={spring.ui} className="mt-4">
             <Button size="lg" disabled={pending} onClick={() => book(picked)} className="press h-11 rounded-full px-5">
               <CalendarCheck aria-hidden />
-              {pending ? "Booking..." : `Book ${formatWeekday(picked.startsAt)} ${formatClock(picked.startsAt)}`}
+              {pending ? "Booking…" : `Book ${formatWeekday(picked.startsAt)} ${formatClock(picked.startsAt)}`}
             </Button>
           </motion.div>
         )}

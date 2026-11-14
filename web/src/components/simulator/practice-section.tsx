@@ -52,11 +52,11 @@ export function PracticeSection({ progress, memberId }: { progress: SimulatorPro
               {s.suggestedShift && (
                 <p className="flex items-center gap-2 text-caption text-muted-foreground">
                   <Baby className="size-3.5 shrink-0" aria-hidden />
-                  Ends with a shift to try: {s.suggestedShift.title}, {shiftTimes(s.suggestedShift)}
+                  Ends with a shift to take on: {s.suggestedShift.title}, {shiftTimes(s.suggestedShift)}
                 </p>
               )}
               <div>
-                <StartRoundButton memberId={memberId} mode="scenario" scenarioId={s.id} label="Practice it" variant="secondary" />
+                <StartRoundButton memberId={memberId} mode="scenario" scenarioId={s.id} label="Start scenario" variant="secondary" />
               </div>
             </SoftCard>
           </li>

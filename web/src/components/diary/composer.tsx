@@ -17,7 +17,7 @@ import { Audience, type Partner } from "./audience";
  * The journal's front door: a face, a line, save. It is for keeping moments
  * and gathering what to raise with the psychologist, not a mood treatment, so
  * the copy never promises that writing helps. Private by default; the author
- * can widen one entry to the partner here or later on the entry. "First!"
+ * can widen one entry to the partner here or later on the entry. "A first"
  * marks a first (first kick, first smile) for the family's story.
  * Starter chips sit under the line while it is empty, so a blank page always
  * has a way in. There is no voice input: the diary API stores text only, and
@@ -69,7 +69,7 @@ export function Composer({
         body: { body: body.trim(), visibility, first, ...(mood ? { mood } : {}) },
       });
       if (error || !data) {
-        toast.error("Could not save your entry. It is still here, try again.");
+        toast.error("Could not save your entry. Your words are still here, so try again.");
         return;
       }
       onSaved(data);
@@ -177,7 +177,7 @@ export function Composer({
           >
             <Star className={cn("size-4", first && "fill-current")} aria-hidden />
           </motion.span>
-          First!
+          A first
         </button>
         <span className="flex-1" />
         <AnimatePresence mode="popLayout" initial={false}>
@@ -197,7 +197,7 @@ export function Composer({
           ) : (
             <motion.div key="save" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: duration.fast }}>
               <Button type="submit" size="lg" disabled={!ready} className="press h-11 rounded-full px-6">
-                {pending ? "Saving..." : "Save"}
+                {pending ? "Saving…" : "Save"}
               </Button>
             </motion.div>
           )}

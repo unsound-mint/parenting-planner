@@ -93,7 +93,7 @@ export function ShareControl({ memberId, r, partner, onChange }: { memberId: str
               Keep it private
             </Button>
             <Button type="button" disabled={pending} onClick={() => set("partner")} className="h-11 px-4">
-              {pending ? "Sharing..." : `Share with ${partner.name}`}
+              {pending ? "Sharing…" : `Share with ${partner.name}`}
             </Button>
           </div>
         </div>

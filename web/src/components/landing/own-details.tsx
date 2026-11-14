@@ -122,11 +122,11 @@ export function OwnDetails() {
             />
           </div>
           <div className={field}>
-            <Label htmlFor="own-mother">Mother&apos;s name</Label>
+            <Label htmlFor="own-mother">Your name</Label>
             <Input id="own-mother" value={mother} onChange={(e) => setMother(e.target.value)} maxLength={40} required autoComplete="off" className="h-11 md:text-sm" />
           </div>
           <div className={field}>
-            <Label htmlFor="own-partner">Partner&apos;s name</Label>
+            <Label htmlFor="own-partner">Your partner&apos;s name</Label>
             <Input id="own-partner" value={partner} onChange={(e) => setPartner(e.target.value)} maxLength={40} required autoComplete="off" className="h-11 md:text-sm" />
           </div>
           <div className={cn(field, cfg.date !== "birth" && "opacity-50")}>
@@ -136,7 +136,7 @@ export function OwnDetails() {
           <Button type="submit" size="lg" disabled={pending} className="h-11 rounded-full px-6 text-base sm:col-span-2 xl:col-span-1">
             {pending ? (
               <>
-                <Loader2 aria-hidden className="size-4 animate-spin" /> Setting up...
+                <Loader2 aria-hidden className="size-4 animate-spin" /> Setting up…
               </>
             ) : (
               <>

@@ -42,7 +42,7 @@ function PassportEmpty() {
   const sections = [passportIcon.labs, passportIcon.vaccines, passportIcon.allergies, passportIcon.growth, passportIcon.careTeam];
   return (
     <PageFrame className="block">
-      <h1 className="max-w-2xl text-headline text-balance">Your family&apos;s health passport is empty for now.</h1>
+      <h1 className="max-w-2xl text-headline text-balance">We could not open your health passport.</h1>
       <div className="mt-8 flex max-w-2xl flex-col items-center gap-5 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
         <div className="flex gap-3" aria-hidden>
           {sections.map((Icon, i) => (
@@ -51,7 +51,7 @@ function PassportEmpty() {
             </span>
           ))}
         </div>
-        <p className="max-w-sm text-body text-muted-foreground">Labs, vaccines, allergies, growth and your care team appear here once they are recorded. Check back soon.</p>
+        <p className="max-w-sm text-body text-muted-foreground">Labs, vaccines, allergies, growth and your care team live here. Refresh the page to try again.</p>
       </div>
     </PageFrame>
   );

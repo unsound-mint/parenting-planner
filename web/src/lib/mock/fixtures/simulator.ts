@@ -24,10 +24,10 @@ const questions: Q[] = [
   },
   {
     id: "fever", skill: "warning_signs",
-    prompt: "Your 3-week-old feels warm. The thermometer reads 100.6 F (38.1 C). What now?",
+    prompt: "Your 3-week-old feels warm. The thermometer reads 100.6°F (38.1°C). What now?",
     choices: [["a", "Give a fever reducer and watch overnight"], ["b", "Call the pediatrician or go to urgent care now"], ["c", "Take another reading in the morning"]],
     right: "b",
-    why: "A temperature of 100.4 F (38 C) or more in a baby under 3 months needs a medical check right away.",
+    why: "A temperature of 100.4°F (38°C) or more in a baby under 3 months needs a medical check right away.",
     source: ["AAP: When to call the pediatrician", "https://www.healthychildren.org/English/health-issues/conditions/fever/Pages/When-to-Call-the-Pediatrician.aspx"],
   },
   {

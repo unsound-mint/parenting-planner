@@ -39,7 +39,7 @@ export function SessionNoteCard({ memberId, booking }: { memberId: string; booki
       <h2 id="note-title" className="text-title font-semibold">
         After {formatWeekdayLong(booking.startsAt)}&apos;s session
       </h2>
-      <p className="mt-1 text-label font-normal text-muted-foreground">One line on what helped makes the next plan kinder.</p>
+      <p className="mt-1 text-label font-normal text-muted-foreground">Note one thing that helped, so it is here before your next session.</p>
       <form onSubmit={submit} className="mt-4 flex items-center gap-2 rounded-full border border-line-2 bg-paper p-1 pl-5 focus-within:ring-3 focus-within:ring-ring/50">
         <label htmlFor="session-note" className="sr-only">
           Session note
@@ -53,7 +53,7 @@ export function SessionNoteCard({ memberId, booking }: { memberId: string; booki
           className="min-h-11 min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-muted-foreground"
         />
         <Button type="submit" disabled={!text.trim() || pending} className="press h-11 rounded-full px-5">
-          {pending ? "Saving..." : "Save"}
+          {pending ? "Saving…" : "Save"}
         </Button>
       </form>
       <p className="mt-3 flex items-center gap-1.5 text-caption text-muted-foreground">

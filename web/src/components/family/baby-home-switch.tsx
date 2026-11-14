@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Baby } from "lucide-react";
 import { api } from "@/lib/api/client";
+import { friendlyError } from "@/lib/errors";
 import type { Shift } from "@/lib/api/types";
 import { shiftTimes, dayWords, todayKey, addDays } from "@/lib/schedule";
 import { cn } from "@/lib/utils";
@@ -29,18 +30,14 @@ export function BabyHomeSwitch({ memberId, agreedShifts }: { memberId: string; a
     e.preventDefault();
     if (!name.trim()) return;
     startTransition(async () => {
-      const { error, response } = await api.POST("/members/{memberId}/baby-arrival", {
+      const { error } = await api.POST("/members/{memberId}/baby-arrival", {
         params: { path: { memberId } },
         body: { name: name.trim(), birthDate },
       });
       if (error) {
         setOpen(false);
         toast.error(
-          response.status === 501
-            ? "This is not available yet."
-            : error.code === "not_pregnant"
-              ? "Your family is already past pregnancy."
-              : "Could not save. Please try again.",
+          error.code === "not_pregnant" ? "Your family is already past pregnancy." : friendlyError(error, "Could not save. Please try again."),
         );
         if (error.code === "not_pregnant") router.refresh();
         return;
@@ -64,7 +61,7 @@ export function BabyHomeSwitch({ memberId, agreedShifts }: { memberId: string; a
           <h2 id="home-title" className="text-title">
             Baby is home
           </h2>
-          <p className="text-label font-normal text-muted-foreground">Flip it on the day you arrive.</p>
+          <p className="text-label font-normal text-muted-foreground">Turn this on the day you bring your baby home.</p>
         </div>
         <button
           type="button"
@@ -136,7 +133,7 @@ export function BabyHomeSwitch({ memberId, agreedShifts }: { memberId: string; a
             <p className="text-caption text-muted-foreground">Your plan changes to life with a newborn. This cannot be undone.</p>
             <div className="flex flex-wrap gap-2">
               <Button type="submit" disabled={pending || !name.trim()} className="h-11 px-4 text-label">
-                {pending ? "Saving..." : "Yes, baby is home"}
+                {pending ? "Saving…" : "Yes, baby is home"}
               </Button>
               <Button type="button" variant="ghost" disabled={pending} onClick={() => setOpen(false)} className="h-11 px-4 text-label">
                 Not yet

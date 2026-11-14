@@ -67,7 +67,6 @@ function Row({ item, open, onToggle, onChange }: { item: ContentItem; open: bool
       >
         <span className="min-w-0 flex-1">
           <span className="block truncate text-title">{item.title}</span>
-          <span className="block truncate font-mono text-caption text-muted-foreground">{item.id}</span>
         </span>
         {item.edited && (
           <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-status-up-soft px-2.5 text-caption font-medium text-status-up">
@@ -95,12 +94,12 @@ function Row({ item, open, onToggle, onChange }: { item: ContentItem; open: bool
           </label>
           {item.source && (
             <p className="font-mono text-caption text-muted-foreground">
-              Source stays: {item.source.title}, checked {formatLongDate(item.source.checkedAt)}
+              Source: {item.source.title}, checked {formatLongDate(item.source.checkedAt)}
             </p>
           )}
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" size="lg" className="h-11 px-4" disabled={!dirty || !valid || pending}>
-              {pending ? "Saving..." : "Save"}
+              {pending ? "Saving…" : "Save"}
             </Button>
             {item.edited && (
               <Button type="button" variant="ghost" size="lg" className="h-11 px-3" onClick={reset} disabled={pending}>

@@ -115,7 +115,7 @@ export function StageControl({ memberId, stage, dueDate, hasChild, lossEntry = f
                 </div>
               )}
               <Button type="button" onClick={save} disabled={!canSave} className="mt-3 h-11 w-full text-label md:h-9">
-                {pending ? "Saving..." : "Save"}
+                {pending ? "Saving…" : "Save"}
               </Button>
               {lossEntry && stage === "pregnancy" && (
                 <div className="mt-3 border-t border-border pt-2">

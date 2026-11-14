@@ -42,13 +42,14 @@ async function People({ params }: { params: Promise<{ memberId: string }> }) {
   if (!family || !invitations.data) notFound();
 
   const shown = invitations.data.items.filter((i) => i.status === "pending" || i.status === "accepted");
-  const active = shown.filter((i) => i.status === "accepted").length;
-  const waiting = shown.length - active;
+  const waiting = shown.filter((i) => i.status === "pending").length;
+  // Caregivers already in the family count as helpers, with or without an invitation on record.
+  const helpers = family.caregivers?.length ?? 0;
   const headline =
-    shown.length === 0
-      ? "Nobody else helps yet. Invite someone with a link."
+    helpers === 0 && waiting === 0
+      ? "Invite a grandparent or nanny with a link."
       : waiting === 0
-        ? `${countWord(active)} ${active === 1 ? "person helps" : "people help"} with ${family.children[0]?.name ?? "the baby"}.`
+        ? `${countWord(helpers)} ${helpers === 1 ? "person helps" : "people help"} with ${family.children[0]?.name ?? "your family"}.`
         : `${countWord(waiting)} ${waiting === 1 ? "invitation is" : "invitations are"} waiting to be opened.`;
 
   return (

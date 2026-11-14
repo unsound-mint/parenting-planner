@@ -14,13 +14,9 @@ export default function PricingPage() {
   return (
     <main className="mx-auto w-full max-w-page flex-1 px-4 pt-6 pb-16 md:px-8">
       <header className="flex items-center justify-between">
-        <Link
-          href="/family"
-          className="inline-flex min-h-11 items-center gap-2 text-label text-muted-foreground transition-colors duration-150 hover:text-foreground"
-        >
-          <ArrowLeft className="size-4.5" aria-hidden />
-          Back to your family
-        </Link>
+        <Suspense fallback={<BackLink href="/" label="Back to the home page" />}>
+          <Back />
+        </Suspense>
         <span className="text-label font-semibold tracking-tight">{PRODUCT_NAME}</span>
       </header>
 
@@ -49,6 +45,27 @@ async function Plans() {
   // One subscription covers the family; a parent acts for it at checkout.
   const parent = family?.parents.find((p) => p.role === "mother") ?? family?.parents[0];
   return <PlanCards currentTier={family?.tier} requested={family?.upgradeRequest} memberId={parent?.id} />;
+}
+
+// Visitors without a family yet go back to the home page, not to /family.
+async function Back() {
+  let hasFamily = false;
+  try {
+    const api = await serverApi();
+    hasFamily = Boolean((await api.GET("/family")).data);
+  } catch {
+    hasFamily = false;
+  }
+  return hasFamily ? <BackLink href="/family" label="Back to your family" /> : <BackLink href="/" label="Back to the home page" />;
+}
+
+function BackLink({ href, label }: { href: string; label: string }) {
+  return (
+    <Link href={href} className="inline-flex min-h-11 items-center gap-2 text-label text-muted-foreground transition-colors duration-150 hover:text-foreground">
+      <ArrowLeft className="size-4.5" aria-hidden />
+      {label}
+    </Link>
+  );
 }
 
 function Cards() {

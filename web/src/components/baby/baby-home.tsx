@@ -193,7 +193,7 @@ function OnDutyChip({ person, since, isMe }: { person: Person; since: string; is
       <span aria-hidden className={cn("flex size-5 items-center justify-center rounded-full text-caption font-semibold text-card", roleAccent[person.role].bg)}>
         {person.displayName.charAt(0).toUpperCase()}
       </span>
-      {isMe ? "You have" : `${person.displayName} has`} the baby since <span className="font-mono">{formatClock(since)}</span>
+      {isMe ? "You have had" : `${person.displayName} has had`} the baby since <span className="font-mono">{formatClock(since)}</span>
     </span>
   );
 }

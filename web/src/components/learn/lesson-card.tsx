@@ -131,7 +131,7 @@ export function LessonCard({ memberId, guide, action, done: alreadyDone, audienc
         ) : (
           <Button type="button" onClick={run} disabled={pending} className="press h-11 w-full gap-2 rounded-full px-4.5 text-label sm:w-auto">
             <Icon className="size-4" aria-hidden />
-            {pending ? "Saving..." : (action.label ?? text.idle)}
+            {pending ? "Saving…" : (action.label ?? text.idle)}
           </Button>
         )}
       </div>

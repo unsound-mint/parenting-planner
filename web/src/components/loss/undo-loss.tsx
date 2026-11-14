@@ -29,7 +29,7 @@ export function UndoLoss({ memberId }: { memberId: string }) {
       className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-label text-muted-foreground transition-colors duration-150 outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60 md:min-h-9"
     >
       <Undo2 aria-hidden className="size-4" />
-      {pending ? "Restoring..." : "Recorded by mistake? Undo"}
+      {pending ? "Restoring…" : "Recorded by mistake? Undo"}
     </button>
   );
 }

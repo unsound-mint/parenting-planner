@@ -195,7 +195,7 @@ export function LogRecord({
         <div className="flex items-end sm:col-span-2 xl:col-span-4">
           <Button type="submit" disabled={pending} className="h-11 w-full px-5 text-label md:h-9 md:w-auto">
             <Plus aria-hidden />
-            {pending ? "Saving..." : "Log it"}
+            {pending ? "Saving…" : "Log it"}
           </Button>
         </div>
       </form>

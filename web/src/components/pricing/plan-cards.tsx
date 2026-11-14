@@ -73,7 +73,7 @@ export function PlanCards({ currentTier, requested, memberId }: { currentTier?: 
       {!paymentsOff && (
         <p className="mx-auto mt-8 flex w-fit max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-xl bg-muted px-4 py-3 text-label text-muted-foreground">
           <CreditCard className="size-4.5 shrink-0" aria-hidden />
-          <span>Demo payment. Use the test card</span>
+          <span>Test checkout. Pay with the card</span>
           <span className="font-mono text-foreground tabular-nums">4242 4242 4242 4242</span>
           <span>any future date, any CVC.</span>
         </p>
@@ -81,9 +81,9 @@ export function PlanCards({ currentTier, requested, memberId }: { currentTier?: 
       <p role="status" className="mt-4 min-h-6 text-center text-label text-muted-foreground">
         {failed ??
           (asked
-            ? "Thank you. We noted your interest and no payment was taken."
+            ? "Thank you. Your choice is saved and no payment was taken."
             : paymentsOff
-              ? "No payment today. Tell us which plan you want and we will be in touch."
+              ? "Card payments are paused today. Pick the plan you want and we will save your choice."
               : "")}
       </p>
     </div>
@@ -177,7 +177,7 @@ function PlanCard({
             onClick={onChoose}
             className="h-11 w-full text-label"
           >
-            {busy ? (paid ? "Opening payment..." : "Sending...") : paid ? `Upgrade to ${plan.name}` : `Choose ${plan.name}`}
+            {busy ? (paid ? "Opening payment…" : "Sending…") : paid ? `Upgrade to ${plan.name}` : `Choose ${plan.name}`}
           </Button>
         ) : null}
       </div>

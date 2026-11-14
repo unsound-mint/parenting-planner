@@ -93,7 +93,7 @@ export function ThanksSection({
 
       {suggestions.length === 0 && !starter && partner && (
         <div className="flex flex-col gap-2">
-          <p className="text-label text-ink-2">Nothing new to name yet. Start with a few words:</p>
+          <p className="text-label text-ink-2">Thank them for something small. Start with one of these:</p>
           <div className="flex flex-wrap gap-2">
             {STARTERS.map((text) => (
               <button

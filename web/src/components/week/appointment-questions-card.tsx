@@ -228,7 +228,7 @@ export function Question({ q, memberId, after = false }: { q: AppointmentQuestio
           <Input aria-label="Answer" placeholder="What did they say? (optional)" maxLength={500} value={answer} onChange={(e) => setAnswer(e.target.value)} className="h-11 md:h-9" autoFocus />
           <div className="flex gap-2">
             <Button type="submit" disabled={pending} className="h-11 flex-1 text-label md:h-8">
-              {pending ? "Saving..." : "Mark answered"}
+              {pending ? "Saving…" : "Mark answered"}
             </Button>
             <Button type="button" variant="ghost" onClick={() => setEditing(false)} className="h-11 text-label md:h-8">
               Cancel
