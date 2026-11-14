@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Check, Copy, Lock } from "lucide-react";
 import { api } from "@/lib/api/client";
+import { friendlyError } from "@/lib/errors";
 import type { CaregiverPermission, CaregiverRole, CreatedInvitation, Family } from "@/lib/api/types";
 import { formatShortDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -60,7 +61,7 @@ export function InviteForm({ memberId, family }: { memberId: string; family: Pic
         body: { role, displayName: name.trim(), permissions: allPermissions.filter((p) => perms.has(p)) },
       });
       if (error || !data) {
-        toast.error(error?.message ?? "Could not create the link. Please try again.");
+        toast.error(friendlyError(error, "Could not create the link. Please try again."));
         return;
       }
       // The link exists only in this response. Keep it in state: the refresh below must not lose it.

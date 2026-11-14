@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Hourglass, UserCheck } from "lucide-react";
 import { api } from "@/lib/api/client";
+import { friendlyError } from "@/lib/errors";
 import type { Invitation } from "@/lib/api/types";
 import { formatShortDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -25,7 +26,7 @@ export function InvitationList({ memberId, items }: { memberId: string; items: I
       });
       setConfirming(null);
       if (error) {
-        toast.error(error.message ?? "Could not revoke. Please try again.");
+        toast.error(friendlyError(error, "Could not cancel the invitation. Please try again."));
         return;
       }
       toast.success(i.status === "accepted" ? `${i.displayName} no longer has access.` : "Link revoked.");

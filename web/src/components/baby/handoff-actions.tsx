@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Check, Send } from "lucide-react";
 import { api } from "@/lib/api/client";
+import { friendlyError } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 import { roleAccent, roleLabel } from "@/lib/visuals";
 import type { Person } from "@/lib/roles";
@@ -26,7 +27,7 @@ export function AcceptHandoff({ memberId, handoffId, fromName }: { memberId: str
             params: { path: { memberId, handoffId } },
           });
           if (error) {
-            toast.error(error.message ?? "Could not accept. Please try again.");
+            toast.error(friendlyError(error, "Could not accept. Please try again."));
             return;
           }
           toast.success(`You have the baby now. ${fromName} is off duty.`);
@@ -67,7 +68,7 @@ export function HandoffForm({ memberId, recipients, childName, voice = true }: {
         if (error || !data) {
           toast.error(
             response.status === 413
-              ? "The voice note is over 1 MB. Record a shorter one, or send the written note alone."
+              ? "That voice note is too long. Record a shorter one, or send the written note alone."
               : "The voice note did not upload. Try again, or delete it and send the written note alone.",
           );
           return;
@@ -79,7 +80,7 @@ export function HandoffForm({ memberId, recipients, childName, voice = true }: {
         body: { toMemberId: to, note: note.trim() || undefined, voiceNoteId },
       });
       if (error) {
-        toast.error(error.message ?? "Could not hand over. Please try again.");
+        toast.error(friendlyError(error, "Could not hand over. Please try again."));
         return;
       }
       const name = recipients.find((r) => r.id === to)?.displayName ?? "them";

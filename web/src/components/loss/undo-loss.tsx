@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/api/client";
+import { friendlyError } from "@/lib/errors";
 
 // Undo for a mistaken tap (deletePregnancyLoss): the server restores the stage
 // and due date it kept. A family ready to try again changes the stage instead.
@@ -19,7 +20,7 @@ export function UndoLoss({ memberId }: { memberId: string }) {
         startTransition(async () => {
           const { error } = await api.DELETE("/members/{memberId}/pregnancy-loss", { params: { path: { memberId } } });
           if (error) {
-            toast.error(error.message || "That did not save. Please try again.");
+            toast.error(friendlyError(error, "That did not save. Please try again."));
             return;
           }
           router.refresh();

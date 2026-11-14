@@ -7,6 +7,7 @@ import { Switch } from "@base-ui/react/switch";
 import { toast } from "sonner";
 import { EyeOff, Lock, Users, X } from "lucide-react";
 import { api, isPreviewMock } from "@/lib/api/client";
+import { friendlyError } from "@/lib/errors";
 import type { CalendarEvent, CalendarVisibility } from "@/lib/api/types";
 import { dayKey } from "@/lib/format";
 import { easternClock, easternInstant, isStoredKind, storedKinds, type StoredKind } from "@/lib/schedule";
@@ -92,7 +93,7 @@ export function EventDialog({
             body: { ...common, kind: f.kind, location: f.location.trim() || undefined, ...(endsAt ? { endsAt } : {}) },
           });
       if (res.error || !res.data) {
-        toast.error(res.error?.message ?? "Could not save the event. Please try again.");
+        toast.error(friendlyError(res.error, "Could not save the event. Please try again."));
         return;
       }
       setOpen(false);

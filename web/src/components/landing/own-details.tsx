@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { ArrowRight, Loader2, PenLine } from "lucide-react";
 import { api } from "@/lib/api/client";
+import { friendlyError } from "@/lib/errors";
 import type { CustomFamilyInput, Stage } from "@/lib/api/types";
 import { customStages, dateWindow } from "@/lib/demo-families";
 import { Button } from "@/components/ui/button";
@@ -68,7 +69,7 @@ export function OwnDetails() {
     setError(null);
     const { error } = await api.POST("/demo/custom-sessions", { body });
     if (error) {
-      setError(error.message);
+      setError(friendlyError(error, "Could not start your family. Please try again."));
       setPending(false);
       return;
     }

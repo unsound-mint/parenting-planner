@@ -6,6 +6,7 @@ import { Popover } from "@base-ui/react/popover";
 import { ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/api/client";
+import { friendlyError } from "@/lib/errors";
 import type { Family, FamilyUpdate, Stage } from "@/lib/api/types";
 import { stageLabel } from "@/lib/format";
 import { stageValueIcon } from "@/lib/visuals";
@@ -47,7 +48,12 @@ export function StageControl({ memberId, stage, dueDate, hasChild, lossEntry = f
     startTransition(async () => {
       const { error } = await api.PATCH("/members/{memberId}/family", { params: { path: { memberId } }, body });
       if (error) {
-        toast.error(error.message || "Could not change the stage. Please try again.");
+        toast.error(
+          friendlyError(error, "Could not change the stage. Please try again.", {
+            no_child: "This stage needs a child. Use Baby is home to add your baby first.",
+            invalid_request: "Check the due date. It must fall within the next 40 weeks.",
+          }),
+        );
         return;
       }
       toast.success(`Your plan now follows ${stageLabel[picked].toLowerCase()}.`);

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { api } from "@/lib/api/client";
+import { friendlyError } from "@/lib/errors";
 import type { DemoTemplate } from "@/lib/api/types";
 import { roleAccent } from "@/lib/visuals";
 import { stageValueIcon } from "@/lib/visuals";
@@ -24,7 +25,7 @@ export function FamilyCard({ family }: { family: DemoFamilyCard }) {
     setError(null);
     const { error } = await api.POST("/demo/sessions", { body: { template } });
     if (error) {
-      setError(error.message);
+      setError(friendlyError(error, "Could not open this family. Please try again."));
       setPending(false);
       return;
     }

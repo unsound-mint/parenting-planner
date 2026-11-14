@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Clock } from "lucide-react";
 import { api } from "@/lib/api/client";
+import { friendlyError } from "@/lib/errors";
 import type { CareLogEntryInput, DiaperContent, FeedMethod } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 import { careLogLabel } from "@/lib/visuals";
@@ -86,7 +87,7 @@ export function QuickAdd({ memberId, childId, actions }: { memberId: string; chi
       });
       setBusy(null);
       if (error) {
-        toast.error(response.status === 403 ? "You may not log for the baby." : (error.message ?? "Could not save. Please try again."));
+        toast.error(response.status === 403 ? "Your access does not include the baby log." : friendlyError(error, "Could not save. Please try again.", { no_child: "The baby is not home yet." }));
         return;
       }
       toast.success(`${careLogLabel[action.kind]} logged`);

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { toast } from "sonner";
 import { api } from "@/lib/api/client";
+import { friendlyError } from "@/lib/errors";
 import { todayKey } from "@/lib/schedule";
 import { useFamilyNow } from "@/components/shell/family-clock";
 import { Button } from "@/components/ui/button";
@@ -29,7 +30,7 @@ export function LossDialog({ memberId, open, onOpenChange }: { memberId: string;
         body: occurredOn ? { occurredOn } : {},
       });
       if (error) {
-        toast.error(error.message || "That did not save. Nothing has changed. Please try again.");
+        toast.error(friendlyError(error, "That did not save. Nothing has changed. Please try again.", { invalid_request: "The date cannot be in the future." }));
         return;
       }
       onOpenChange(false);

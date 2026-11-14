@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { api } from "@/lib/api/client";
+import { friendlyError } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
 
 export function AcceptInvitation({ token }: { token: string }) {
@@ -15,7 +16,7 @@ export function AcceptInvitation({ token }: { token: string }) {
     startTransition(async () => {
       const { data, error } = await api.POST("/invitations/{token}/accept", { params: { path: { token } } });
       if (error || !data) {
-        toast.error(error?.message ?? "Could not accept. The link may have been used.");
+        toast.error(friendlyError(error, "Could not accept. The link may have been used."));
         return;
       }
       setDone(true);
