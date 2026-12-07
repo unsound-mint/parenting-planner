@@ -46,7 +46,9 @@ var childStages = map[string][2]int{
 
 // StartCustom creates a family from the visitor's details and opens a session
 // for it. It returns the family id and the raw session token for the cookie.
-func StartCustom(ctx context.Context, pool *pgxpool.Pool, d Details, today time.Time) (uuid.UUID, string, error) {
+// now is the real clock; the family starts on its date.
+func StartCustom(ctx context.Context, pool *pgxpool.Pool, d Details, now time.Time) (uuid.UUID, string, error) {
+	today := dateOf(now)
 	d.MotherName, d.PartnerName, d.ChildName = strings.TrimSpace(d.MotherName), strings.TrimSpace(d.PartnerName), strings.TrimSpace(d.ChildName)
 	if d.MotherName == "" || d.PartnerName == "" {
 		return uuid.Nil, "", fmt.Errorf("%w: both parents need a name", ErrBadDetails)
@@ -55,7 +57,7 @@ func StartCustom(ctx context.Context, pool *pgxpool.Pool, d Details, today time.
 	if err != nil {
 		return uuid.Nil, "", err
 	}
-	return start(ctx, pool, func(ctx context.Context, q *store.Queries, today time.Time) (uuid.UUID, error) {
+	return start(ctx, pool, func(ctx context.Context, q *store.Queries, today, _ time.Time) (uuid.UUID, error) {
 		s := newSeeder(ctx, q, today, Custom, d.Stage, due)
 		for _, m := range []store.CreateMemberParams{
 			{Role: "mother", DisplayName: d.MotherName},
@@ -75,7 +77,7 @@ func StartCustom(ctx context.Context, pool *pgxpool.Pool, d Details, today time.
 			s.child(name, *birth)
 		}
 		return s.done()
-	}, today)
+	}, now)
 }
 
 // dates checks the dates against the stage and returns only the ones the

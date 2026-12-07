@@ -32,7 +32,9 @@ const Pregnancy Template = "pregnancy"
 
 var ErrUnknownTemplate = errors.New("unknown demo template")
 
-type seedFunc func(ctx context.Context, q *store.Queries, today time.Time) (uuid.UUID, error)
+// A seed gets today (the UTC date the family starts on) and now (the moment it
+// is created), so rows like the last feed can sit an hour or two before now.
+type seedFunc func(ctx context.Context, q *store.Queries, today, now time.Time) (uuid.UUID, error)
 
 var seeds = map[Template]seedFunc{
 	Planning:  seedPlanning,
@@ -42,18 +44,26 @@ var seeds = map[Template]seedFunc{
 }
 
 // Start seeds a family from the template and opens a session for it.
+// now is the real clock (never a demo clock); the family starts on its date.
 // It returns the family id and the raw session token for the cookie.
-func Start(ctx context.Context, pool *pgxpool.Pool, t Template, today time.Time) (uuid.UUID, string, error) {
+func Start(ctx context.Context, pool *pgxpool.Pool, t Template, now time.Time) (uuid.UUID, string, error) {
 	seed, ok := seeds[t]
 	if !ok {
 		return uuid.Nil, "", ErrUnknownTemplate
 	}
-	return start(ctx, pool, seed, today)
+	return start(ctx, pool, seed, now)
+}
+
+// dateOf is the UTC date of a moment, the family's "today".
+func dateOf(t time.Time) time.Time {
+	y, m, d := t.UTC().Date()
+	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
 }
 
 // start runs a seed and opens a session for its family in one transaction.
 // Demo templates and families from a visitor's own details both go through it.
-func start(ctx context.Context, pool *pgxpool.Pool, seed seedFunc, today time.Time) (uuid.UUID, string, error) {
+func start(ctx context.Context, pool *pgxpool.Pool, seed seedFunc, now time.Time) (uuid.UUID, string, error) {
+	today := dateOf(now)
 	token, hash, err := NewToken()
 	if err != nil {
 		return uuid.Nil, "", err
@@ -61,7 +71,7 @@ func start(ctx context.Context, pool *pgxpool.Pool, seed seedFunc, today time.Ti
 	var familyID uuid.UUID
 	err = pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
 		q := store.New(tx)
-		id, err := seed(ctx, q, today)
+		id, err := seed(ctx, q, today, now)
 		if err != nil {
 			return err
 		}
@@ -146,7 +156,7 @@ func ptr[T any](v T) *T { return &v }
 
 // Emily (mother) and Jake (partner), first baby, 25 weeks pregnant.
 // No glucose screening or Tdap yet, so both parents see different, real plan items.
-func seedPregnancy(ctx context.Context, q *store.Queries, today time.Time) (uuid.UUID, error) {
+func seedPregnancy(ctx context.Context, q *store.Queries, today, now time.Time) (uuid.UUID, error) {
 	const week = 25
 	due := today.AddDate(0, 0, 280-week*7)
 	fam, err := q.CreateFamily(ctx, store.CreateFamilyParams{Template: string(Pregnancy), Stage: "pregnancy", DueDate: &due})

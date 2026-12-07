@@ -170,7 +170,7 @@ func date(y int, m time.Month, d int) time.Time { return time.Date(y, m, d, 0, 0
 // months. Maya's preconception labs show she is not immune to rubella and
 // she has no MMR on record; Daniel has not had Tdap in over ten years.
 // No children, no due date.
-func seedPlanning(ctx context.Context, q *store.Queries, today time.Time) (uuid.UUID, error) {
+func seedPlanning(ctx context.Context, q *store.Queries, today, now time.Time) (uuid.UUID, error) {
 	s := newSeeder(ctx, q, today, Planning, "planning", nil)
 	maya := s.member("mother", "Maya", date(1995, 2, 18))
 	daniel := s.member("partner", "Daniel", date(1992, 7, 30))
@@ -195,7 +195,7 @@ func seedPlanning(ctx context.Context, q *store.Queries, today time.Time) (uuid.
 // three low days this week (kept private, so only his own plan sees them).
 // Aisha took a mood questionnaire two weeks ago (green, private); Marcus has
 // not taken one, so his plan asks for it.
-func seedNewborn(ctx context.Context, q *store.Queries, today time.Time) (uuid.UUID, error) {
+func seedNewborn(ctx context.Context, q *store.Queries, today, now time.Time) (uuid.UUID, error) {
 	born := today.AddDate(0, 0, -49)
 	s := newSeeder(ctx, q, today, Newborn, "postpartum", nil)
 	aisha := s.member("mother", "Aisha", date(1997, 11, 5))
@@ -413,7 +413,7 @@ func careHelpers(ctx context.Context, q *store.Queries, fam uuid.UUID) (map[stri
 // Rachel (mother) and Tom (partner) with Ava, who turned 4 last month.
 // Ava's vaccines stop at the 15 to 18 month doses, so the 4-to-6-year
 // boosters are next, and no vision screening is on file yet.
-func seedPreschool(ctx context.Context, q *store.Queries, today time.Time) (uuid.UUID, error) {
+func seedPreschool(ctx context.Context, q *store.Queries, today, now time.Time) (uuid.UUID, error) {
 	born := today.AddDate(-4, -1, 0)
 	s := newSeeder(ctx, q, today, Preschool, "preschool", nil)
 	rachel := s.member("mother", "Rachel", date(1989, 6, 9))
