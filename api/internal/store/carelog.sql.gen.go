@@ -171,6 +171,52 @@ func (q *Queries) CreateHandoff(ctx context.Context, arg CreateHandoffParams) (H
 	return i, err
 }
 
+const deleteCareLogEntry = `-- name: DeleteCareLogEntry :execrows
+DELETE FROM care_log_entries WHERE id = $1 AND family_id = $2
+`
+
+type DeleteCareLogEntryParams struct {
+	ID       uuid.UUID
+	FamilyID uuid.UUID
+}
+
+func (q *Queries) DeleteCareLogEntry(ctx context.Context, arg DeleteCareLogEntryParams) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteCareLogEntry, arg.ID, arg.FamilyID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const getCareLogEntryForUpdate = `-- name: GetCareLogEntryForUpdate :one
+SELECT id, family_id, child_id, author_member_id, kind, started_at, ended_at, feed_method, amount_ml, diaper, note, created_at FROM care_log_entries WHERE id = $1 AND family_id = $2 FOR UPDATE
+`
+
+type GetCareLogEntryForUpdateParams struct {
+	ID       uuid.UUID
+	FamilyID uuid.UUID
+}
+
+func (q *Queries) GetCareLogEntryForUpdate(ctx context.Context, arg GetCareLogEntryForUpdateParams) (CareLogEntry, error) {
+	row := q.db.QueryRow(ctx, getCareLogEntryForUpdate, arg.ID, arg.FamilyID)
+	var i CareLogEntry
+	err := row.Scan(
+		&i.ID,
+		&i.FamilyID,
+		&i.ChildID,
+		&i.AuthorMemberID,
+		&i.Kind,
+		&i.StartedAt,
+		&i.EndedAt,
+		&i.FeedMethod,
+		&i.AmountMl,
+		&i.Diaper,
+		&i.Note,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
 const getHandoffForUpdate = `-- name: GetHandoffForUpdate :one
 SELECT id, family_id, from_member_id, to_member_id, note, shift_id, status, created_at, accepted_at FROM handoffs WHERE id = $1 AND family_id = $2 FOR UPDATE
 `
@@ -382,4 +428,54 @@ func (q *Queries) ListHandoffs(ctx context.Context, arg ListHandoffsParams) ([]H
 		return nil, err
 	}
 	return items, nil
+}
+
+const updateCareLogEntry = `-- name: UpdateCareLogEntry :one
+UPDATE care_log_entries SET child_id = $1, kind = $2, started_at = $3, ended_at = $4,
+       feed_method = $5, amount_ml = $6, diaper = $7, note = $8
+WHERE id = $9 AND family_id = $10 RETURNING id, family_id, child_id, author_member_id, kind, started_at, ended_at, feed_method, amount_ml, diaper, note, created_at
+`
+
+type UpdateCareLogEntryParams struct {
+	ChildID    uuid.UUID
+	Kind       string
+	StartedAt  time.Time
+	EndedAt    pgtype.Timestamptz
+	FeedMethod *string
+	AmountMl   pgtype.Int2
+	Diaper     *string
+	Note       *string
+	ID         uuid.UUID
+	FamilyID   uuid.UUID
+}
+
+func (q *Queries) UpdateCareLogEntry(ctx context.Context, arg UpdateCareLogEntryParams) (CareLogEntry, error) {
+	row := q.db.QueryRow(ctx, updateCareLogEntry,
+		arg.ChildID,
+		arg.Kind,
+		arg.StartedAt,
+		arg.EndedAt,
+		arg.FeedMethod,
+		arg.AmountMl,
+		arg.Diaper,
+		arg.Note,
+		arg.ID,
+		arg.FamilyID,
+	)
+	var i CareLogEntry
+	err := row.Scan(
+		&i.ID,
+		&i.FamilyID,
+		&i.ChildID,
+		&i.AuthorMemberID,
+		&i.Kind,
+		&i.StartedAt,
+		&i.EndedAt,
+		&i.FeedMethod,
+		&i.AmountMl,
+		&i.Diaper,
+		&i.Note,
+		&i.CreatedAt,
+	)
+	return i, err
 }

@@ -25,3 +25,12 @@ WHERE id = @id AND family_id = @family_id RETURNING *;
 -- name: AcceptTaskReassignment :one
 UPDATE tasks SET assignee_member_id = pending_assignee_member_id, pending_assignee_member_id = NULL
 WHERE id = @id AND family_id = @family_id AND pending_assignee_member_id IS NOT NULL RETURNING *;
+
+-- Changes what a task says and when it is due. A plain due date replaces a computed one.
+-- name: UpdateTaskFields :one
+UPDATE tasks SET title = @title, detail = @detail, due_on = @due_on,
+                 due_anchor = @due_anchor, due_offset_days = @due_offset_days
+WHERE id = @id AND family_id = @family_id RETURNING *;
+
+-- name: DeleteTask :execrows
+DELETE FROM tasks WHERE id = @id AND family_id = @family_id;

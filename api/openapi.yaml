@@ -806,6 +806,74 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /members/{memberId}/mood-checkins/{checkinId}:
+    parameters:
+      - $ref: "#/components/parameters/MemberId"
+      - name: checkinId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      operationId: updateMoodCheckin
+      tags: [wellbeing]
+      summary: The author corrects one of their check-ins
+      description: |
+        Only the author. Any other id, including the other parent's shared
+        check-in, is 404. The time it was recorded does not change. Audited.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MoodCheckinInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MoodCheckin"
+        "400":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: deleteMoodCheckin
+      tags: [wellbeing]
+      summary: The author deletes one of their check-ins
+      description: Only the author; any other id is 404. Audited.
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
   /members/{memberId}/immunizations:
     parameters:
       - $ref: "#/components/parameters/MemberId"
@@ -2167,6 +2235,34 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+    delete:
+      operationId: deleteTask
+      tags: [tasks]
+      summary: Remove a task or checklist item
+      description: |
+        The assignee or either parent may delete; anyone else gets 403.
+        Sends a live update of kind task.
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
 
   /members/{memberId}/tasks/{taskId}/reassignment:
     parameters:
@@ -3083,6 +3179,37 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+    delete:
+      operationId: deleteAppointmentQuestion
+      tags: [calendar]
+      summary: The author deletes one of their questions
+      description: |
+        Only the author. Any other question id, including the other
+        parent's shared question, is 404. Audited; sends a live update of
+        kind appointment_question.
+      parameters:
+        - $ref: "#/components/parameters/MemberId"
+        - name: questionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
 
   /members/{memberId}/simulator:
     get:
@@ -3853,6 +3980,87 @@ paths:
                 $ref: "#/components/schemas/Error"
         "501":
           description: Not implemented yet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /members/{memberId}/care-log/{entryId}:
+    parameters:
+      - $ref: "#/components/parameters/MemberId"
+      - name: entryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      operationId: updateCareLogEntry
+      tags: [carelog]
+      summary: Correct a feed, sleep or diaper entry
+      description: |
+        The author or either parent; a caregiver with care_log may correct
+        only their own entries (403 otherwise). The body replaces the entry,
+        with the same rules as create. Sends a live update of kind care_log.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CareLogEntryInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CareLogEntry"
+        "400":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: deleteCareLogEntry
+      tags: [carelog]
+      summary: Remove a feed, sleep or diaper entry
+      description: Same rule as the update. Sends a live update of kind care_log.
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Error
           content:
             application/json:
               schema:
@@ -4986,6 +5194,28 @@ paths:
                 $ref: "#/components/schemas/Error"
         "501":
           description: Not implemented yet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: deleteDiaryEntry
+      tags: [wellbeing]
+      summary: The author deletes one of their entries
+      description: |
+        Only the author. Any other entry id, including the other parent's
+        shared entry, is 404. Its agenda topic goes with it. Audited.
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Error
           content:
             application/json:
               schema:
@@ -8081,10 +8311,26 @@ components:
 
     TaskUpdate:
       type: object
-      required: [done]
+      minProperties: 1
+      description: Send only what changes; fields left out keep their value.
       properties:
         done:
           type: boolean
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        detail:
+          type: string
+          maxLength: 500
+          description: An empty string removes the detail.
+        dueOn:
+          type: string
+          format: date
+          description: A plain due date. Replaces a computed (anchored) deadline.
+        clearDue:
+          type: boolean
+          description: true removes the due date, plain or computed. Not together with dueOn.
 
     TaskReassignmentInput:
       type: object
@@ -8489,13 +8735,21 @@ components:
 
     AppointmentQuestionUpdate:
       type: object
-      required: [answered]
+      minProperties: 1
+      description: Send only what changes; fields left out keep their value.
       properties:
         answered:
           type: boolean
         answer:
           type: string
           maxLength: 1000
+          description: Only with answered true.
+        text:
+          type: string
+          minLength: 1
+          maxLength: 300
+        visibility:
+          $ref: "#/components/schemas/Visibility"
 
     AppointmentQuestion:
       type: object
@@ -10046,6 +10300,13 @@ components:
         first:
           type: boolean
           description: Mark or unmark the entry as a first. Leave out to keep it.
+        body:
+          type: string
+          minLength: 1
+          maxLength: 5000
+          description: New text for the entry. Leave out to keep it.
+        mood:
+          $ref: "#/components/schemas/DiaryMood"
 
     DiaryEntry:
       type: object

@@ -46,3 +46,14 @@ UPDATE handoffs SET status = 'accepted', accepted_at = $2 WHERE id = $1 RETURNIN
 
 -- name: LastAcceptedHandoff :one
 SELECT * FROM handoffs WHERE family_id = $1 AND status = 'accepted' ORDER BY accepted_at DESC LIMIT 1;
+
+-- name: GetCareLogEntryForUpdate :one
+SELECT * FROM care_log_entries WHERE id = @id AND family_id = @family_id FOR UPDATE;
+
+-- name: UpdateCareLogEntry :one
+UPDATE care_log_entries SET child_id = @child_id, kind = @kind, started_at = @started_at, ended_at = @ended_at,
+       feed_method = @feed_method, amount_ml = @amount_ml, diaper = @diaper, note = @note
+WHERE id = @id AND family_id = @family_id RETURNING *;
+
+-- name: DeleteCareLogEntry :execrows
+DELETE FROM care_log_entries WHERE id = @id AND family_id = @family_id;

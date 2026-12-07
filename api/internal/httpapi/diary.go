@@ -79,7 +79,9 @@ func (s *Server) UpdateDiaryEntry(ctx context.Context, req UpdateDiaryEntryReque
 		return UpdateDiaryEntry404JSONResponse(errNoMember), nil
 	}
 	b := req.Body
-	e, err := diary.Update(ctx, s.pool, s.cfg.Diary, familyID, req.MemberId, req.EntryId, access.Visibility(b.Visibility), b.AgendaTopic, b.First)
+	e, err := diary.Update(ctx, s.pool, s.cfg.Diary, familyID, req.MemberId, req.EntryId, diary.Change{
+		Visibility: access.Visibility(b.Visibility), AgendaTopic: b.AgendaTopic, First: b.First, Body: b.Body, Mood: b.Mood,
+	})
 	if errors.Is(err, diary.ErrNoEntry) {
 		return UpdateDiaryEntry404JSONResponse(errNoDiaryEntry), nil
 	}
@@ -87,4 +89,24 @@ func (s *Server) UpdateDiaryEntry(ctx context.Context, req UpdateDiaryEntryReque
 		return nil, err
 	}
 	return UpdateDiaryEntry200JSONResponse(diaryEntryOut(e, req.MemberId)), nil
+}
+
+func (s *Server) DeleteDiaryEntry(ctx context.Context, req DeleteDiaryEntryRequestObject) (DeleteDiaryEntryResponseObject, error) {
+	familyID, _, kind, err := s.actingMember(ctx, req.MemberId)
+	switch {
+	case err != nil:
+		return nil, err
+	case kind == errUnauthorized:
+		return DeleteDiaryEntry401JSONResponse(errNoSession), nil
+	case kind == errNotFound:
+		return DeleteDiaryEntry404JSONResponse(errNoMember), nil
+	}
+	err = diary.Delete(ctx, s.pool, familyID, req.MemberId, req.EntryId)
+	if errors.Is(err, diary.ErrNoEntry) {
+		return DeleteDiaryEntry404JSONResponse(errNoDiaryEntry), nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return DeleteDiaryEntry204Response{}, nil
 }

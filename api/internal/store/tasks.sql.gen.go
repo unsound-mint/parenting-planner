@@ -117,6 +117,23 @@ func (q *Queries) CreateTask(ctx context.Context, arg CreateTaskParams) (Task, e
 	return i, err
 }
 
+const deleteTask = `-- name: DeleteTask :execrows
+DELETE FROM tasks WHERE id = $1 AND family_id = $2
+`
+
+type DeleteTaskParams struct {
+	ID       uuid.UUID
+	FamilyID uuid.UUID
+}
+
+func (q *Queries) DeleteTask(ctx context.Context, arg DeleteTaskParams) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteTask, arg.ID, arg.FamilyID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const getTaskForUpdate = `-- name: GetTaskForUpdate :one
 SELECT id, seq, family_id, kind, title, detail, due_on, due_anchor, due_offset_days, bag, assignee_member_id, pending_assignee_member_id, done, done_at, done_by_member_id, source_title, source_url, source_checked_on, created_by_member_id, created_at FROM tasks WHERE id = $1 AND family_id = $2 FOR UPDATE
 `
@@ -267,6 +284,59 @@ type SetTaskPendingAssigneeParams struct {
 
 func (q *Queries) SetTaskPendingAssignee(ctx context.Context, arg SetTaskPendingAssigneeParams) (Task, error) {
 	row := q.db.QueryRow(ctx, setTaskPendingAssignee, arg.PendingAssigneeMemberID, arg.ID, arg.FamilyID)
+	var i Task
+	err := row.Scan(
+		&i.ID,
+		&i.Seq,
+		&i.FamilyID,
+		&i.Kind,
+		&i.Title,
+		&i.Detail,
+		&i.DueOn,
+		&i.DueAnchor,
+		&i.DueOffsetDays,
+		&i.Bag,
+		&i.AssigneeMemberID,
+		&i.PendingAssigneeMemberID,
+		&i.Done,
+		&i.DoneAt,
+		&i.DoneByMemberID,
+		&i.SourceTitle,
+		&i.SourceUrl,
+		&i.SourceCheckedOn,
+		&i.CreatedByMemberID,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const updateTaskFields = `-- name: UpdateTaskFields :one
+UPDATE tasks SET title = $1, detail = $2, due_on = $3,
+                 due_anchor = $4, due_offset_days = $5
+WHERE id = $6 AND family_id = $7 RETURNING id, seq, family_id, kind, title, detail, due_on, due_anchor, due_offset_days, bag, assignee_member_id, pending_assignee_member_id, done, done_at, done_by_member_id, source_title, source_url, source_checked_on, created_by_member_id, created_at
+`
+
+type UpdateTaskFieldsParams struct {
+	Title         string
+	Detail        *string
+	DueOn         *time.Time
+	DueAnchor     *string
+	DueOffsetDays pgtype.Int4
+	ID            uuid.UUID
+	FamilyID      uuid.UUID
+}
+
+// Changes what a task says and when it is due. A plain due date replaces a computed one.
+func (q *Queries) UpdateTaskFields(ctx context.Context, arg UpdateTaskFieldsParams) (Task, error) {
+	row := q.db.QueryRow(ctx, updateTaskFields,
+		arg.Title,
+		arg.Detail,
+		arg.DueOn,
+		arg.DueAnchor,
+		arg.DueOffsetDays,
+		arg.ID,
+		arg.FamilyID,
+	)
 	var i Task
 	err := row.Scan(
 		&i.ID,

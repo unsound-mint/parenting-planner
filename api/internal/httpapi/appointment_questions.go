@@ -104,7 +104,13 @@ func (s *Server) UpdateAppointmentQuestion(ctx context.Context, req UpdateAppoin
 	case kind == errNotFound:
 		return UpdateAppointmentQuestion404JSONResponse(errNoMember), nil
 	}
-	q, err := appointments.Answer(ctx, s.pool, familyID, m.ID, req.QuestionId, req.Body.Answered, req.Body.Answer, s.now(ctx))
+	b := req.Body
+	c := appointments.Change{Answered: b.Answered, Answer: b.Answer, Text: b.Text}
+	if b.Visibility != nil {
+		v := string(*b.Visibility)
+		c.Visibility = &v
+	}
+	q, err := appointments.Update(ctx, s.pool, familyID, m.ID, req.QuestionId, c, s.now(ctx))
 	if errors.Is(err, appointments.ErrNoQuestion) {
 		return UpdateAppointmentQuestion404JSONResponse(errNoQuestion), nil
 	}
@@ -112,4 +118,24 @@ func (s *Server) UpdateAppointmentQuestion(ctx context.Context, req UpdateAppoin
 		return nil, err
 	}
 	return UpdateAppointmentQuestion200JSONResponse(questionOut(q)), nil
+}
+
+func (s *Server) DeleteAppointmentQuestion(ctx context.Context, req DeleteAppointmentQuestionRequestObject) (DeleteAppointmentQuestionResponseObject, error) {
+	familyID, m, kind, err := s.actingPerson(ctx, req.MemberId)
+	switch {
+	case err != nil:
+		return nil, err
+	case kind == errUnauthorized:
+		return DeleteAppointmentQuestion401JSONResponse(errNoSession), nil
+	case kind == errNotFound:
+		return DeleteAppointmentQuestion404JSONResponse(errNoMember), nil
+	}
+	err = appointments.Delete(ctx, s.pool, familyID, m.ID, req.QuestionId, s.now(ctx))
+	if errors.Is(err, appointments.ErrNoQuestion) {
+		return DeleteAppointmentQuestion404JSONResponse(errNoQuestion), nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return DeleteAppointmentQuestion204Response{}, nil
 }

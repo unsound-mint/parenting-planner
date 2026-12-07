@@ -15,6 +15,8 @@ var (
 	errBadChild          = Error{Code: "bad_child", Message: "no such child in this family"}
 	errCareLogDetail     = Error{Code: "missing_detail", Message: "a feed needs feedMethod and a diaper needs diaper"}
 	errCareLogTimes      = Error{Code: "bad_times", Message: "endedAt must not be before startedAt"}
+	errNoCareLogEntry    = Error{Code: "not_found", Message: "no such care log entry"}
+	errNotYourCareEntry  = Error{Code: "forbidden", Message: "a caregiver may change only their own entries"}
 	errHandoffInvalid    = Error{Code: "handoff_invalid", Message: "hand over to another person with care log access, one handoff at a time"}
 	errNoHandoff         = Error{Code: "not_found", Message: "no such handoff"}
 	errNotRecipient      = Error{Code: "not_handoff_recipient", Message: "only the person it is handed to can accept"}
@@ -84,19 +86,7 @@ func handoffOut(h carelog.Handoff, sum carelog.Summary) Handoff {
 	return out
 }
 
-func (s *Server) CreateCareLogEntry(ctx context.Context, req CreateCareLogEntryRequestObject) (CreateCareLogEntryResponseObject, error) {
-	familyID, m, kind, err := s.actingPerson(ctx, req.MemberId)
-	switch {
-	case err != nil:
-		return nil, err
-	case kind == errUnauthorized:
-		return CreateCareLogEntry401JSONResponse(errNoSession), nil
-	case kind == errNotFound:
-		return CreateCareLogEntry404JSONResponse(errNoMember), nil
-	case !carePerson(m).CanUse():
-		return CreateCareLogEntry403JSONResponse(errNoCareLogAccess), nil
-	}
-	b := req.Body
+func careEntryIn(b CareLogEntryInput) carelog.NewEntry {
 	in := carelog.NewEntry{ChildID: b.ChildId, Kind: string(b.Kind), StartedAt: b.StartedAt, EndedAt: b.EndedAt, Note: b.Note}
 	if b.FeedMethod != nil {
 		v := string(*b.FeedMethod)
@@ -110,7 +100,22 @@ func (s *Server) CreateCareLogEntry(ctx context.Context, req CreateCareLogEntryR
 		v := int16(*b.AmountMl)
 		in.AmountMl = &v
 	}
-	e, err := carelog.CreateEntry(ctx, s.pool, familyID, carePerson(m), in, s.now(ctx))
+	return in
+}
+
+func (s *Server) CreateCareLogEntry(ctx context.Context, req CreateCareLogEntryRequestObject) (CreateCareLogEntryResponseObject, error) {
+	familyID, m, kind, err := s.actingPerson(ctx, req.MemberId)
+	switch {
+	case err != nil:
+		return nil, err
+	case kind == errUnauthorized:
+		return CreateCareLogEntry401JSONResponse(errNoSession), nil
+	case kind == errNotFound:
+		return CreateCareLogEntry404JSONResponse(errNoMember), nil
+	case !carePerson(m).CanUse():
+		return CreateCareLogEntry403JSONResponse(errNoCareLogAccess), nil
+	}
+	e, err := carelog.CreateEntry(ctx, s.pool, familyID, carePerson(m), careEntryIn(*req.Body), s.now(ctx))
 	switch {
 	case errors.Is(err, carelog.ErrNoChild):
 		return CreateCareLogEntry409JSONResponse(errBabyNotHome), nil
@@ -231,4 +236,58 @@ func (s *Server) AcceptHandoff(ctx context.Context, req AcceptHandoffRequestObje
 		return nil, err
 	}
 	return AcceptHandoff200JSONResponse(handoffOut(h, sum)), nil
+}
+
+func (s *Server) UpdateCareLogEntry(ctx context.Context, req UpdateCareLogEntryRequestObject) (UpdateCareLogEntryResponseObject, error) {
+	familyID, m, kind, err := s.actingPerson(ctx, req.MemberId)
+	switch {
+	case err != nil:
+		return nil, err
+	case kind == errUnauthorized:
+		return UpdateCareLogEntry401JSONResponse(errNoSession), nil
+	case kind == errNotFound:
+		return UpdateCareLogEntry404JSONResponse(errNoMember), nil
+	case !carePerson(m).CanUse():
+		return UpdateCareLogEntry403JSONResponse(errNoCareLogAccess), nil
+	}
+	e, err := carelog.UpdateEntry(ctx, s.pool, familyID, carePerson(m), req.EntryId, careEntryIn(*req.Body), s.now(ctx))
+	switch {
+	case errors.Is(err, carelog.ErrNoEntry):
+		return UpdateCareLogEntry404JSONResponse(errNoCareLogEntry), nil
+	case errors.Is(err, carelog.ErrNotYourEntry):
+		return UpdateCareLogEntry403JSONResponse(errNotYourCareEntry), nil
+	case errors.Is(err, carelog.ErrBadChild):
+		return UpdateCareLogEntry400JSONResponse(errBadChild), nil
+	case errors.Is(err, carelog.ErrMissingDetail):
+		return UpdateCareLogEntry400JSONResponse(errCareLogDetail), nil
+	case errors.Is(err, carelog.ErrBadTimes):
+		return UpdateCareLogEntry400JSONResponse(errCareLogTimes), nil
+	case err != nil:
+		return nil, err
+	}
+	return UpdateCareLogEntry200JSONResponse(careEntryOut(e)), nil
+}
+
+func (s *Server) DeleteCareLogEntry(ctx context.Context, req DeleteCareLogEntryRequestObject) (DeleteCareLogEntryResponseObject, error) {
+	familyID, m, kind, err := s.actingPerson(ctx, req.MemberId)
+	switch {
+	case err != nil:
+		return nil, err
+	case kind == errUnauthorized:
+		return DeleteCareLogEntry401JSONResponse(errNoSession), nil
+	case kind == errNotFound:
+		return DeleteCareLogEntry404JSONResponse(errNoMember), nil
+	case !carePerson(m).CanUse():
+		return DeleteCareLogEntry403JSONResponse(errNoCareLogAccess), nil
+	}
+	err = carelog.DeleteEntry(ctx, s.pool, familyID, carePerson(m), req.EntryId, s.now(ctx))
+	switch {
+	case errors.Is(err, carelog.ErrNoEntry):
+		return DeleteCareLogEntry404JSONResponse(errNoCareLogEntry), nil
+	case errors.Is(err, carelog.ErrNotYourEntry):
+		return DeleteCareLogEntry403JSONResponse(errNotYourCareEntry), nil
+	case err != nil:
+		return nil, err
+	}
+	return DeleteCareLogEntry204Response{}, nil
 }

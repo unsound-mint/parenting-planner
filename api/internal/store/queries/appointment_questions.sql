@@ -32,3 +32,12 @@ FROM calendar_events e
 WHERE e.family_id = @family_id AND e.kind = 'appointment'
   AND (e.owner_member_id = @viewer_id OR e.visibility = 'family')
 ORDER BY e.starts_at, e.id;
+
+-- Mirrors access.CanParentRead for an update: only the author.
+-- name: EditAppointmentQuestionVisibleToParent :one
+UPDATE appointment_questions SET body = @body, visibility = @visibility
+WHERE id = @id AND family_id = @family_id AND owner_member_id = @viewer_id RETURNING *;
+
+-- Mirrors access.CanParentRead for a change: only the author.
+-- name: DeleteOwnAppointmentQuestionVisibleToParent :execrows
+DELETE FROM appointment_questions WHERE id = @id AND family_id = @family_id AND owner_member_id = @viewer_id;

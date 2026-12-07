@@ -94,6 +94,64 @@ func (q *Queries) CreateAppointmentQuestion(ctx context.Context, arg CreateAppoi
 	return i, err
 }
 
+const deleteOwnAppointmentQuestionVisibleToParent = `-- name: DeleteOwnAppointmentQuestionVisibleToParent :execrows
+DELETE FROM appointment_questions WHERE id = $1 AND family_id = $2 AND owner_member_id = $3
+`
+
+type DeleteOwnAppointmentQuestionVisibleToParentParams struct {
+	ID       uuid.UUID
+	FamilyID uuid.UUID
+	ViewerID uuid.UUID
+}
+
+// Mirrors access.CanParentRead for a change: only the author.
+func (q *Queries) DeleteOwnAppointmentQuestionVisibleToParent(ctx context.Context, arg DeleteOwnAppointmentQuestionVisibleToParentParams) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteOwnAppointmentQuestionVisibleToParent, arg.ID, arg.FamilyID, arg.ViewerID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const editAppointmentQuestionVisibleToParent = `-- name: EditAppointmentQuestionVisibleToParent :one
+UPDATE appointment_questions SET body = $1, visibility = $2
+WHERE id = $3 AND family_id = $4 AND owner_member_id = $5 RETURNING id, seq, family_id, owner_member_id, visibility, asked_for_event_id, body, answered, answer, answered_at, created_at
+`
+
+type EditAppointmentQuestionVisibleToParentParams struct {
+	Body       string
+	Visibility string
+	ID         uuid.UUID
+	FamilyID   uuid.UUID
+	ViewerID   uuid.UUID
+}
+
+// Mirrors access.CanParentRead for an update: only the author.
+func (q *Queries) EditAppointmentQuestionVisibleToParent(ctx context.Context, arg EditAppointmentQuestionVisibleToParentParams) (AppointmentQuestion, error) {
+	row := q.db.QueryRow(ctx, editAppointmentQuestionVisibleToParent,
+		arg.Body,
+		arg.Visibility,
+		arg.ID,
+		arg.FamilyID,
+		arg.ViewerID,
+	)
+	var i AppointmentQuestion
+	err := row.Scan(
+		&i.ID,
+		&i.Seq,
+		&i.FamilyID,
+		&i.OwnerMemberID,
+		&i.Visibility,
+		&i.AskedForEventID,
+		&i.Body,
+		&i.Answered,
+		&i.Answer,
+		&i.AnsweredAt,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
 const getOwnAppointmentQuestionVisibleToParent = `-- name: GetOwnAppointmentQuestionVisibleToParent :one
 SELECT id, seq, family_id, owner_member_id, visibility, asked_for_event_id, body, answered, answer, answered_at, created_at FROM appointment_questions
 WHERE id = $1 AND family_id = $2 AND owner_member_id = $3

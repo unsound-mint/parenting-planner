@@ -18,6 +18,7 @@ var (
 	errNotAssignee    = Error{Code: "not_assignee", Message: "only the assignee can offer the task"}
 	errInvalidOffer   = Error{Code: "invalid_offer", Message: "a task cannot be offered to its own assignee"}
 	errBadTaskTarget  = Error{Code: "bad_assignee", Message: "the task can be offered to a parent or to a caregiver with family_plan"}
+	errBadDue         = Error{Code: "invalid_request", Message: "send dueOn or clearDue, not both"}
 	errNotOfferedToMe = Error{Code: "not_offered_to_you", Message: "this task was not offered to you"}
 )
 
@@ -145,8 +146,15 @@ func (s *Server) UpdateTask(ctx context.Context, req UpdateTaskRequestObject) (U
 	case kind == errNotFound:
 		return UpdateTask404JSONResponse(errNoMember), nil
 	}
-	t, err := tasks.SetDone(ctx, s.pool, familyID, taskPerson(m), req.TaskId, req.Body.Done, s.now(ctx))
+	b := req.Body
+	e := tasks.Edit{Title: b.Title, Detail: b.Detail, ClearDue: b.ClearDue != nil && *b.ClearDue}
+	if b.DueOn != nil {
+		e.DueOn = &b.DueOn.Time
+	}
+	t, err := tasks.Update(ctx, s.pool, familyID, taskPerson(m), req.TaskId, e, b.Done, s.now(ctx))
 	switch {
+	case errors.Is(err, tasks.ErrBadDue):
+		return UpdateTask400JSONResponse(errBadDue), nil
 	case errors.Is(err, tasks.ErrNotFound):
 		return UpdateTask404JSONResponse(errNoTask), nil
 	case errors.Is(err, tasks.ErrForbidden):
@@ -241,4 +249,26 @@ func (s *Server) DeclineTaskReassignment(ctx context.Context, req DeclineTaskRea
 		return nil, err
 	}
 	return DeclineTaskReassignment200JSONResponse(out), nil
+}
+
+func (s *Server) DeleteTask(ctx context.Context, req DeleteTaskRequestObject) (DeleteTaskResponseObject, error) {
+	familyID, m, kind, err := s.actingPerson(ctx, req.MemberId)
+	switch {
+	case err != nil:
+		return nil, err
+	case kind == errUnauthorized:
+		return DeleteTask401JSONResponse(errNoSession), nil
+	case kind == errNotFound:
+		return DeleteTask404JSONResponse(errNoMember), nil
+	}
+	err = tasks.Delete(ctx, s.pool, familyID, taskPerson(m), req.TaskId, s.now(ctx))
+	switch {
+	case errors.Is(err, tasks.ErrNotFound):
+		return DeleteTask404JSONResponse(errNoTask), nil
+	case errors.Is(err, tasks.ErrForbidden):
+		return DeleteTask403JSONResponse(errTaskForbidden), nil
+	case err != nil:
+		return nil, err
+	}
+	return DeleteTask204Response{}, nil
 }

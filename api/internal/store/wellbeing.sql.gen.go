@@ -83,6 +83,25 @@ func (q *Queries) CreateMoodCheckin(ctx context.Context, arg CreateMoodCheckinPa
 	return i, err
 }
 
+const deleteOwnMoodCheckinVisibleToParent = `-- name: DeleteOwnMoodCheckinVisibleToParent :execrows
+DELETE FROM mood_checkins WHERE id = $1 AND family_id = $2 AND owner_member_id = $3
+`
+
+type DeleteOwnMoodCheckinVisibleToParentParams struct {
+	ID       uuid.UUID
+	FamilyID uuid.UUID
+	ViewerID uuid.UUID
+}
+
+// Mirrors access.CanParentRead for a change: only the author.
+func (q *Queries) DeleteOwnMoodCheckinVisibleToParent(ctx context.Context, arg DeleteOwnMoodCheckinVisibleToParentParams) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteOwnMoodCheckinVisibleToParent, arg.ID, arg.FamilyID, arg.ViewerID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const listMoodCheckinsVisibleToParent = `-- name: ListMoodCheckinsVisibleToParent :many
 SELECT id, family_id, owner_member_id, visibility, recorded_at, mood, energy, sleep_hours, note FROM mood_checkins
 WHERE family_id = $1
@@ -126,4 +145,48 @@ func (q *Queries) ListMoodCheckinsVisibleToParent(ctx context.Context, arg ListM
 		return nil, err
 	}
 	return items, nil
+}
+
+const updateOwnMoodCheckinVisibleToParent = `-- name: UpdateOwnMoodCheckinVisibleToParent :one
+UPDATE mood_checkins SET mood = $1, energy = $2, sleep_hours = $3, note = $4, visibility = $5
+WHERE id = $6 AND family_id = $7 AND owner_member_id = $8 RETURNING id, family_id, owner_member_id, visibility, recorded_at, mood, energy, sleep_hours, note
+`
+
+type UpdateOwnMoodCheckinVisibleToParentParams struct {
+	Mood       int16
+	Energy     int16
+	SleepHours float64
+	Note       *string
+	Visibility string
+	ID         uuid.UUID
+	FamilyID   uuid.UUID
+	ViewerID   uuid.UUID
+}
+
+// Mirrors access.CanParentRead for a change: only the author, so another parent's shared
+// check-in cannot be found (and does not reveal that it exists).
+func (q *Queries) UpdateOwnMoodCheckinVisibleToParent(ctx context.Context, arg UpdateOwnMoodCheckinVisibleToParentParams) (MoodCheckin, error) {
+	row := q.db.QueryRow(ctx, updateOwnMoodCheckinVisibleToParent,
+		arg.Mood,
+		arg.Energy,
+		arg.SleepHours,
+		arg.Note,
+		arg.Visibility,
+		arg.ID,
+		arg.FamilyID,
+		arg.ViewerID,
+	)
+	var i MoodCheckin
+	err := row.Scan(
+		&i.ID,
+		&i.FamilyID,
+		&i.OwnerMemberID,
+		&i.Visibility,
+		&i.RecordedAt,
+		&i.Mood,
+		&i.Energy,
+		&i.SleepHours,
+		&i.Note,
+	)
+	return i, err
 }

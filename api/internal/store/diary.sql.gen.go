@@ -56,6 +56,26 @@ func (q *Queries) CreateDiaryEntry(ctx context.Context, arg CreateDiaryEntryPara
 	return i, err
 }
 
+const deleteOwnDiaryEntryVisibleToParent = `-- name: DeleteOwnDiaryEntryVisibleToParent :execrows
+DELETE FROM diary_entries WHERE id = $1 AND family_id = $2 AND owner_member_id = $3
+`
+
+type DeleteOwnDiaryEntryVisibleToParentParams struct {
+	ID       uuid.UUID
+	FamilyID uuid.UUID
+	ViewerID uuid.UUID
+}
+
+// Mirrors access.CanParentRead for a change: only the author can delete, so another
+// parent's shared entry is not found.
+func (q *Queries) DeleteOwnDiaryEntryVisibleToParent(ctx context.Context, arg DeleteOwnDiaryEntryVisibleToParentParams) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteOwnDiaryEntryVisibleToParent, arg.ID, arg.FamilyID, arg.ViewerID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const getOwnDiaryEntryVisibleToParent = `-- name: GetOwnDiaryEntryVisibleToParent :one
 SELECT id, family_id, owner_member_id, visibility, written_at, body_sealed, agenda_topic, created_at, mood, is_first FROM diary_entries WHERE id = $1 AND family_id = $2 AND owner_member_id = $3 FOR UPDATE
 `
@@ -172,14 +192,17 @@ func (q *Queries) ListDiaryEntriesVisibleToParent(ctx context.Context, arg ListD
 }
 
 const updateOwnDiaryEntryVisibleToParent = `-- name: UpdateOwnDiaryEntryVisibleToParent :one
-UPDATE diary_entries SET visibility = $1, agenda_topic = $2, is_first = $3
-WHERE id = $4 AND family_id = $5 AND owner_member_id = $6 RETURNING id, family_id, owner_member_id, visibility, written_at, body_sealed, agenda_topic, created_at, mood, is_first
+UPDATE diary_entries SET visibility = $1, agenda_topic = $2, is_first = $3,
+                         body_sealed = $4, mood = $5
+WHERE id = $6 AND family_id = $7 AND owner_member_id = $8 RETURNING id, family_id, owner_member_id, visibility, written_at, body_sealed, agenda_topic, created_at, mood, is_first
 `
 
 type UpdateOwnDiaryEntryVisibleToParentParams struct {
 	Visibility  string
 	AgendaTopic *string
 	IsFirst     bool
+	BodySealed  []byte
+	Mood        pgtype.Int2
 	ID          uuid.UUID
 	FamilyID    uuid.UUID
 	ViewerID    uuid.UUID
@@ -191,6 +214,8 @@ func (q *Queries) UpdateOwnDiaryEntryVisibleToParent(ctx context.Context, arg Up
 		arg.Visibility,
 		arg.AgendaTopic,
 		arg.IsFirst,
+		arg.BodySealed,
+		arg.Mood,
 		arg.ID,
 		arg.FamilyID,
 		arg.ViewerID,

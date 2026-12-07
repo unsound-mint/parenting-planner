@@ -111,10 +111,26 @@ func List(ctx context.Context, pool *pgxpool.Pool, key crypt.Key, familyID, view
 	return out, err
 }
 
-// Update lets the author change who may read an entry, its agenda topic and
-// whether it is a first. agendaTopic nil keeps the topic; an empty string
-// removes it. first nil keeps the mark.
-func Update(ctx context.Context, pool *pgxpool.Pool, key crypt.Key, familyID, actor, id uuid.UUID, v access.Visibility, agendaTopic *string, first *bool) (Entry, error) {
+// Change is what the author may change on an entry. Visibility is always set;
+// nil fields keep their value; an empty AgendaTopic removes the topic.
+type Change struct {
+	Visibility  access.Visibility
+	AgendaTopic *string
+	First       *bool
+	Body        *string
+	Mood        *int
+}
+
+// Update lets the author change an entry's text, mood, who may read it, its
+// agenda topic and whether it is a first.
+func Update(ctx context.Context, pool *pgxpool.Pool, key crypt.Key, familyID, actor, id uuid.UUID, c Change) (Entry, error) {
+	var sealed []byte
+	if c.Body != nil {
+		var err error
+		if sealed, err = key.Seal(*c.Body); err != nil {
+			return Entry{}, err
+		}
+	}
 	var out Entry
 	err := pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
 		q := store.New(tx)
@@ -126,15 +142,24 @@ func Update(ctx context.Context, pool *pgxpool.Pool, key crypt.Key, familyID, ac
 			return err
 		}
 		next := cur.AgendaTopic
-		if agendaTopic != nil {
-			next = topic(agendaTopic)
+		if c.AgendaTopic != nil {
+			next = topic(c.AgendaTopic)
 		}
 		isFirst := cur.IsFirst
-		if first != nil {
-			isFirst = *first
+		if c.First != nil {
+			isFirst = *c.First
+		}
+		body := cur.BodySealed
+		if sealed != nil {
+			body = sealed
+		}
+		m := cur.Mood
+		if c.Mood != nil {
+			m = mood(c.Mood)
 		}
 		row, err := q.UpdateOwnDiaryEntryVisibleToParent(ctx, store.UpdateOwnDiaryEntryVisibleToParentParams{
-			ID: id, FamilyID: familyID, ViewerID: actor, Visibility: string(v), AgendaTopic: next, IsFirst: isFirst,
+			ID: id, FamilyID: familyID, ViewerID: actor, Visibility: string(c.Visibility), AgendaTopic: next, IsFirst: isFirst,
+			BodySealed: body, Mood: m,
 		})
 		if err != nil {
 			return err
@@ -145,4 +170,19 @@ func Update(ctx context.Context, pool *pgxpool.Pool, key crypt.Key, familyID, ac
 		return access.Audit(ctx, q, familyID, actor, access.ActionUpdate, entity, id.String())
 	})
 	return out, err
+}
+
+// Delete removes one of the author's own entries, with its agenda topic.
+func Delete(ctx context.Context, pool *pgxpool.Pool, familyID, actor, id uuid.UUID) error {
+	return pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
+		q := store.New(tx)
+		n, err := q.DeleteOwnDiaryEntryVisibleToParent(ctx, store.DeleteOwnDiaryEntryVisibleToParentParams{ID: id, FamilyID: familyID, ViewerID: actor})
+		if err != nil {
+			return err
+		}
+		if n == 0 {
+			return ErrNoEntry
+		}
+		return access.Audit(ctx, q, familyID, actor, access.ActionDelete, entity, id.String())
+	})
 }

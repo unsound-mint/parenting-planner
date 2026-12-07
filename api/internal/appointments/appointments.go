@@ -226,8 +226,17 @@ func List(ctx context.Context, pool *pgxpool.Pool, familyID, viewer uuid.UUID, o
 	return res, err
 }
 
-// Answer marks the author's own question answered (with an optional answer) or open again.
-func Answer(ctx context.Context, pool *pgxpool.Pool, familyID, author, id uuid.UUID, answered bool, answer *string, now time.Time) (Resolved, error) {
+// Change is what the author may change on a question. Nil fields keep their value.
+type Change struct {
+	Answered   *bool
+	Answer     *string // only with Answered true
+	Text       *string
+	Visibility *string
+}
+
+// Update lets the author mark a question answered (with an optional answer) or
+// open again, reword it, or change who sees it.
+func Update(ctx context.Context, pool *pgxpool.Pool, familyID, author, id uuid.UUID, c Change, now time.Time) (Resolved, error) {
 	var out Resolved
 	err := pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
 		q := store.New(tx)
@@ -238,16 +247,35 @@ func Answer(ctx context.Context, pool *pgxpool.Pool, familyID, author, id uuid.U
 		if err != nil {
 			return err
 		}
-		var at pgtype.Timestamptz
-		var text *string
-		if answered {
-			at, text = pgtype.Timestamptz{Time: now, Valid: true}, answer
+		updated := cur
+		if c.Text != nil || c.Visibility != nil {
+			text, vis := cur.Body, cur.Visibility
+			if c.Text != nil {
+				text = *c.Text
+			}
+			if c.Visibility != nil {
+				vis = *c.Visibility
+			}
+			if updated, err = q.EditAppointmentQuestionVisibleToParent(ctx, store.EditAppointmentQuestionVisibleToParentParams{
+				ID: id, FamilyID: familyID, ViewerID: author, Body: text, Visibility: vis,
+			}); err != nil {
+				return err
+			}
 		}
-		updated, err := q.AnswerAppointmentQuestionVisibleToParent(ctx, store.AnswerAppointmentQuestionVisibleToParentParams{
-			ID: cur.ID, FamilyID: familyID, ViewerID: author, Answered: answered, Answer: text, AnsweredAt: at,
-		})
-		if err != nil {
-			return err
+		if c.Answered != nil {
+			var at pgtype.Timestamptz
+			var text *string
+			if *c.Answered {
+				at, text = pgtype.Timestamptz{Time: now, Valid: true}, c.Answer
+				if cur.Answered && cur.AnsweredAt.Valid {
+					at = cur.AnsweredAt // editing the answer keeps when it was answered
+				}
+			}
+			if updated, err = q.AnswerAppointmentQuestionVisibleToParent(ctx, store.AnswerAppointmentQuestionVisibleToParentParams{
+				ID: cur.ID, FamilyID: familyID, ViewerID: author, Answered: *c.Answered, Answer: text, AnsweredAt: at,
+			}); err != nil {
+				return err
+			}
 		}
 		// Where it is shown now, so the response says whether it was carried over.
 		rows, err := q.ListAppointmentEventsVisibleToParent(ctx, store.ListAppointmentEventsVisibleToParentParams{FamilyID: familyID, ViewerID: author})
@@ -261,11 +289,44 @@ func Answer(ctx context.Context, pool *pgxpool.Pool, familyID, author, id uuid.U
 		if err := access.Audit(ctx, q, familyID, author, access.ActionUpdate, entity, id.String()); err != nil {
 			return err
 		}
-		aud, err := audience(ctx, q, familyID, author, updated.Visibility)
+		// Tell whoever could see it before or can see it now.
+		aud, err := audience(ctx, q, familyID, author, widest(cur.Visibility, updated.Visibility))
 		if err != nil {
 			return err
 		}
 		return live.Publish(ctx, q, familyID, live.Event{Kind: live.AppointmentQuestion, EntityID: id.String(), Actor: author, Audience: aud}, now)
 	})
 	return out, err
+}
+
+func widest(a, b string) string {
+	if a == string(access.Partner) || a == string(access.Family) {
+		return a
+	}
+	return b
+}
+
+// Delete removes one of the author's own questions.
+func Delete(ctx context.Context, pool *pgxpool.Pool, familyID, author, id uuid.UUID, now time.Time) error {
+	return pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
+		q := store.New(tx)
+		cur, err := q.GetOwnAppointmentQuestionVisibleToParent(ctx, store.GetOwnAppointmentQuestionVisibleToParentParams{ID: id, FamilyID: familyID, ViewerID: author})
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrNoQuestion
+		}
+		if err != nil {
+			return err
+		}
+		if _, err := q.DeleteOwnAppointmentQuestionVisibleToParent(ctx, store.DeleteOwnAppointmentQuestionVisibleToParentParams{ID: id, FamilyID: familyID, ViewerID: author}); err != nil {
+			return err
+		}
+		if err := access.Audit(ctx, q, familyID, author, access.ActionDelete, entity, id.String()); err != nil {
+			return err
+		}
+		aud, err := audience(ctx, q, familyID, author, cur.Visibility)
+		if err != nil {
+			return err
+		}
+		return live.Publish(ctx, q, familyID, live.Event{Kind: live.AppointmentQuestion, EntityID: id.String(), Actor: author, Audience: aud}, now)
+	})
 }

@@ -16,7 +16,8 @@ SELECT * FROM diary_entries WHERE id = @id AND family_id = @family_id AND owner_
 
 -- Mirrors access.CanParentRead for a change: only the author.
 -- name: UpdateOwnDiaryEntryVisibleToParent :one
-UPDATE diary_entries SET visibility = @visibility, agenda_topic = @agenda_topic, is_first = @is_first
+UPDATE diary_entries SET visibility = @visibility, agenda_topic = @agenda_topic, is_first = @is_first,
+                         body_sealed = @body_sealed, mood = @mood
 WHERE id = @id AND family_id = @family_id AND owner_member_id = @viewer_id RETURNING *;
 
 -- Mirrors access.CanParentRead: the agenda topics belong to their author alone, so
@@ -25,3 +26,8 @@ WHERE id = @id AND family_id = @family_id AND owner_member_id = @viewer_id RETUR
 SELECT id, written_at, agenda_topic FROM diary_entries
 WHERE family_id = @family_id AND owner_member_id = @viewer_id AND agenda_topic IS NOT NULL AND written_at >= @since
 ORDER BY written_at;
+
+-- Mirrors access.CanParentRead for a change: only the author can delete, so another
+-- parent's shared entry is not found.
+-- name: DeleteOwnDiaryEntryVisibleToParent :execrows
+DELETE FROM diary_entries WHERE id = @id AND family_id = @family_id AND owner_member_id = @viewer_id;

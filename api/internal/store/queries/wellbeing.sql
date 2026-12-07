@@ -20,3 +20,13 @@ INSERT INTO mood_checkins (family_id, owner_member_id, visibility, recorded_at, 
 SELECT m.family_id, m.owner_member_id, m.visibility, m.recorded_at + make_interval(days => @days::int), m.mood, m.energy, m.sleep_hours, m.note
 FROM mood_checkins m
 WHERE m.family_id = @family_id AND m.recorded_at >= @from_at AND m.recorded_at < @to_at;
+
+-- Mirrors access.CanParentRead for a change: only the author, so another parent's shared
+-- check-in cannot be found (and does not reveal that it exists).
+-- name: UpdateOwnMoodCheckinVisibleToParent :one
+UPDATE mood_checkins SET mood = @mood, energy = @energy, sleep_hours = @sleep_hours, note = @note, visibility = @visibility
+WHERE id = @id AND family_id = @family_id AND owner_member_id = @viewer_id RETURNING *;
+
+-- Mirrors access.CanParentRead for a change: only the author.
+-- name: DeleteOwnMoodCheckinVisibleToParent :execrows
+DELETE FROM mood_checkins WHERE id = @id AND family_id = @family_id AND owner_member_id = @viewer_id;
