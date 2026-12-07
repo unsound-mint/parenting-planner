@@ -78,8 +78,11 @@ func TestEveryWeekHasACard(t *testing.T) {
 			if !ok || c.WhyItMatters == "" || c.Source.URL == "" || len(c.Questions) == 0 {
 				t.Fatalf("week %d (%s): incomplete card %+v", w, role, c)
 			}
-			if role != "grandparent" && len(c.Tasks) != 1 {
-				t.Errorf("week %d (%s): want one task, got %v", w, role, c.Tasks)
+			if role != "grandparent" && len(c.Tasks) != 3 {
+				t.Errorf("week %d (%s): want three tasks, got %v", w, role, c.Tasks)
+			}
+			if len(c.Questions) != 3 {
+				t.Errorf("week %d (%s): want three questions, got %v", w, role, c.Questions)
 			}
 		}
 	}

@@ -82,6 +82,7 @@ Compiled on 2026-11-14. Each row cites a page that was opened; rows marked (veri
 | From week 28, before the baby arrives | Learn the urgent warning signs from CDC Hear Her, and know where to go and who to call, including for any sign of preeclampsia. | Partner | [CDC Hear Her: Maternal Warning Signs](https://www.cdc.gov/hearher/maternal-warning-signs/index.html) | 2026-11-14 |
 | Before 37 weeks, at any time | Report regular or frequent contractions before 37 weeks to your provider right away, since NICHD treats them as a warning sign. | Both | [NICHD: Start of Labor](https://www.nichd.nih.gov/health/topics/labor-delivery/topicinfo/start-of-labor) | 2026-11-14 |
 | Now, before leave starts | Check FMLA eligibility (12 months with the employer, 1,250 hours in the past 12 months, 50 or more employees within 75 miles) and give notice as early as practical. | Both | [US DOL WHD: FMLA Fact Sheet 28](https://www.dol.gov/agencies/whd/fact-sheets/28-fmla) | 2026-11-14 |
+| From week 28, before labor | Practice relaxation such as deep breathing, music or a soothing atmosphere; other non-drug options are continuous support from a companion, moving and changing positions, a birthing ball, massage, and a bath or shower. Discuss pain relief, including an epidural, with your provider well before labor and put the decisions in writing. | Both | [NICHD: Pain Relief During Labor and Delivery](https://www.nichd.nih.gov/health/topics/labor-delivery/topicinfo/pain-relief) | 2026-11-15 |
 
 ## Weeks 37 to 42 (including labor prep)
 
