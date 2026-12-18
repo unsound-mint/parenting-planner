@@ -29,9 +29,10 @@ ssh_opts=(-o BatchMode=yes -o ConnectTimeout=10)
 check_only=
 if [ "${1:-}" = --check ]; then check_only=1; shift; fi
 
-# Denis switches fedora.local off with this file. Heavy work then waits; it does not fall back here.
+# Denis switches fedora.local off with this file. Heavy work then runs on the laptop at the lowest
+# priority (nice -n 19 ionice -c3), one run at a time.
 if [ -e "$HOME/.config/happyend/fedora-off" ]; then
-  echo "pp-remote: fedora.local is switched off (~/.config/happyend/fedora-off). Do not run heavy work here; wait or ask Denis." >&2
+  echo "pp-remote: fedora.local is switched off (~/.config/happyend/fedora-off). Run the command on the laptop instead: nice -n 19 ionice -c3 <command>." >&2
   exit 3
 fi
 
