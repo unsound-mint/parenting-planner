@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# Run a heavy command (go test, tsc, eslint, pnpm build, next dev, Playwright) on fedora.local
+# instead of this laptop. fedora.local is Dayana's machine and must not stall, so everything sent
+# there over ssh is forced into a capped cgroup (happyend-heavy.slice, lowest CPU and IO priority,
+# hard memory budget). The cap is installed by the happyend repo: infra/fedora-local/ and
+# scripts/fedora-host-setup (run `scripts/fedora-host-setup --check` in that repo). This script
+# never installs, edits or routes around the cap: it refuses to run unless the cap is in force.
+#
+#   scripts/pp-remote [--check] <worktree> <command...>
+#
+#   --check      only verify that the host answers and that its cap is in force
+#   <worktree>   a checkout of this repo (a git worktree is fine); its tracked and untracked,
+#                non-ignored files are copied to ~/pp-runner/<worktree dir name>/ on the host
+#   <command>    run there from the copy's root, e.g. `pp-remote . make check`
+#
+# Environment:
+#   PP_REMOTE_HOST      ssh host, default fedora.local
+#   PP_REMOTE_FORWARD   space-separated ports to forward back to this laptop while the command
+#                       runs (a dev server for screenshots), e.g. "3000 8091"
+#
+# Needs Go, Node and pnpm on the host (user-level, under ~/pp-runner/bin or ~/.local/bin; they
+# are not part of this repo and are not installed here). Docker on the host is the only container
+# runtime allowed (make db, make test).
+set -euo pipefail
+
+host=${PP_REMOTE_HOST:-fedora.local}
+ssh_opts=(-o BatchMode=yes -o ConnectTimeout=10)
+
+check_only=
+if [ "${1:-}" = --check ]; then check_only=1; shift; fi
+
+# Denis switches fedora.local off with this file. Heavy work then waits; it does not fall back here.
+if [ -e "$HOME/.config/happyend/fedora-off" ]; then
+  echo "pp-remote: fedora.local is switched off (~/.config/happyend/fedora-off). Do not run heavy work here; wait or ask Denis." >&2
+  exit 3
+fi
+
+capped() { ssh "${ssh_opts[@]}" "$host" 'cat /proc/self/cgroup' 2> /dev/null | grep -q '/happyend-heavy\.slice/'; }
+# The memory ceilings of our slice and of every Docker container (same test as the happyend repo).
+budgeted() {
+  ssh "${ssh_opts[@]}" "$host" '
+    [ "$(systemctl --user show happyend.slice -p MemoryMax --value)" != infinity ] &&
+    [ "$(systemctl --user show happyend.slice -p MemorySwapMax --value)" = 0 ] &&
+    [ "$(systemctl show happyend-docker.slice -p MemoryMax --value)" != infinity ] &&
+    [ "$(systemctl show happyend-docker.slice -p ManagedOOMMemoryPressure --value)" = kill ] &&
+    grep -q "\"cgroup-parent\": *\"happyend-docker.slice\"" /etc/docker/daemon.json' 2> /dev/null
+}
+
+if ! capped; then
+  echo "pp-remote: commands sent to $host do not run in happyend-heavy.slice (or it does not answer)." >&2
+  echo "They could take the machine from the person using it, so nothing was run. In the happyend repo run" >&2
+  echo "scripts/fedora-host-setup --check $host and fix the cap first." >&2
+  exit 1
+fi
+if ! budgeted; then
+  echo "pp-remote: $host has no hard memory budget for our work and its Docker containers; nothing was run." >&2
+  echo "Fix it from the happyend repo (scripts/fedora-host-setup $host, then its setup-docker-cap.sh step)." >&2
+  exit 1
+fi
+if [ -n "$check_only" ]; then
+  echo "pp-remote: $host answers and its cap is in force."
+  exit 0
+fi
+
+[ "$#" -ge 2 ] || { echo "usage: pp-remote [--check] <worktree> <command...>" >&2; exit 2; }
+worktree=$(CDPATH= cd -- "$1" && pwd)
+shift
+git -C "$worktree" rev-parse --show-toplevel > /dev/null
+root=$(git -C "$worktree" rev-parse --show-toplevel)
+name=$(basename "$root")
+case "$name" in
+  *[!A-Za-z0-9._-]* | "") echo "pp-remote: unsupported worktree directory name: $name" >&2; exit 2 ;;
+esac
+remote_dir=pp-runner/$name
+
+# Copy the tree: tracked and untracked files that git does not ignore. Ignored build output
+# (node_modules, .next) stays on the host between runs. Files removed since the last copy are
+# removed there too, using a manifest of what this script copied before.
+list=$(mktemp "${TMPDIR:-$HOME/.cache/tmp}/pp-remote.XXXXXX")
+trap 'rm -f "$list"' EXIT
+git -C "$root" ls-files -co --exclude-standard -z > "$list"
+ssh "${ssh_opts[@]}" "$host" "mkdir -p \"\$HOME/$remote_dir\""
+rsync -a --from0 --files-from="$list" -e "ssh ${ssh_opts[*]}" "$root/" "$host:$remote_dir/"
+tr '\0' '\n' < "$list" | sort | ssh "${ssh_opts[@]}" "$host" "
+  cd \"\$HOME/$remote_dir\" && touch .pp-remote-manifest &&
+  cat > .pp-remote-manifest.new &&
+  comm -23 .pp-remote-manifest .pp-remote-manifest.new | while IFS= read -r f; do rm -f -- \"\$f\"; done &&
+  mv .pp-remote-manifest.new .pp-remote-manifest"
+
+forwards=()
+for p in ${PP_REMOTE_FORWARD:-}; do
+  case "$p" in *[!0-9]*) echo "pp-remote: bad port in PP_REMOTE_FORWARD: $p" >&2; exit 2 ;; esac
+  forwards+=(-L "$p:127.0.0.1:$p")
+done
+
+# The forced command on the host puts this shell in the capped slice; nothing here changes that.
+printf -v cmd '%q ' "$@"
+exec ssh -n "${ssh_opts[@]}" "${forwards[@]}" "$host" \
+  "cd \"\$HOME/$remote_dir\" && PATH=\"\$HOME/pp-runner/bin:\$HOME/.local/bin:\$PATH\" bash -c $(printf '%q' "$cmd")"

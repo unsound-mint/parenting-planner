@@ -39,11 +39,16 @@ Architecture and commands: `docs/architecture.md`. Before changing `api/`, read 
 - Next.js has Cache Components on: anything that calls the API renders inside `<Suspense>`; never `"use cache"` per-family data.
 - Before a PR: `make check`.
 
+## Heavy work runs on fedora.local
+
+Builds, tests, dev servers and screenshots (`make check`, `go test`, `tsc`, `eslint`, `pnpm build`, `next dev`, Playwright) go through `scripts/pp-remote <worktree> <command>`, not the laptop; the laptop runs git, gh and light commands only. The script copies the worktree to `~/pp-runner/<name>/` on fedora.local and runs the command there inside the capped cgroup the happyend repo installs (`infra/fedora-local/`, `scripts/fedora-host-setup --check`). It refuses to run if the cap is missing, and nothing may bypass it (no second ssh key, no `systemd-run` outside `happyend-heavy.slice`). `scripts/pp-remote --check` tests the host; `PP_REMOTE_FORWARD="3000 8091"` forwards dev-server ports for screenshots. The host needs Go, Node and pnpm under `~/pp-runner/bin` or `~/.local/bin`; as of 2026-12-18 they are not installed there. CI also runs on fedora.local (self-hosted runners, label `laptop`).
+
 ## Git workflow
 
 - `main` deploys to production on every push. Keep it working.
 - One issue, one short-lived branch (`<issue-number>-short-name`), one PR that says `Closes #N`. Merge as soon as CI is green; review is optional during the hackathon except for schema or deploy changes.
 - Small PRs merged often beat a big one at 3 am.
+- `gh pr merge --auto` merges at once: `main` has no required status checks, so it does not wait for CI. Wait with `gh pr checks N --watch` (or verify locally) before merging. A deploy that fails with "Connection reset by peer" on ssh from the self-hosted runner is a flake: a later deploy run carries all commits, so rerun it instead of debugging.
 - Contract changes: only [API] PRs touch `api/openapi.yaml`, generated code and 501 stubs. Open the PR as soon as the contract changes (CODEOWNERS notifies Sofia) and merge it when CI is green, before the [BE] and [FE] work that builds on it.
 - Before starting an issue, check `gh pr list` and `git ls-remote --heads origin` for the other person's work on it.
 - No AI attribution in commits, PRs or code comments.
